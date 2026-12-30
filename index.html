@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>月计划 · Richard</title>
+<style>
+  :root{
+    --bg:#FCFCFC; --ink:#383430; --ink2:#8A837A; --ink3:#B8B1A7;
+    --line:#EDE9E1; --line2:#DCD5C9; --paper:#FFFFFF;
+    --blue:#7B9CD4; --red:#D98A7A; --yellow:#E8C46A; --green:#8FB98C;
+    --pink:#E2A9B8; --purple:#B9A6D4; --orange:#D6A070; --cyan:#86BFC2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+  body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif;font-size:14px}
+  button,input,select,textarea{font-family:inherit;color:inherit}
+  button{cursor:pointer}
+  .app{max-width:1280px;margin:0 auto;padding:0 30px 100px}
+
+  .top-rule{border-top:1px solid var(--line2);margin-top:24px;display:flex;align-items:flex-start;gap:30px;padding-top:14px;position:relative}
+  .dog-zone{position:relative;flex:none;width:628px;height:196px}
+  .dog-zone img.richard{width:340px;display:block;cursor:pointer}
+  .bubble{position:absolute;left:356px;top:20px;width:262px;background:#fff;border:1px solid var(--line2);
+    border-radius:14px;padding:13px 15px 12px;opacity:0;visibility:hidden;transition:opacity .38s ease,visibility .38s;
+    pointer-events:none;z-index:9;display:flex;gap:11px;align-items:flex-start}
+  .bubble.show{opacity:1;visibility:visible}
+  .bubble:after{content:"";position:absolute;left:-7px;top:26px;width:12px;height:12px;background:#fff;
+    border-left:1px solid var(--line2);border-bottom:1px solid var(--line2);transform:rotate(45deg)}
+  .bubble img{width:34px;height:34px;object-fit:contain;flex:none}
+  .bubble .btxt{font-size:13px;line-height:1.75}
+  .bubble .bwho{font-size:10.5px;color:var(--ink3);margin-bottom:3px}
+
+  .goals{flex:1;padding-top:4px}
+  .label{font-size:12px;color:var(--ink3);letter-spacing:.14em;margin-bottom:12px}
+  .goal{position:relative;display:inline-block;margin:0 10px 10px 0;padding:12px 30px 12px 32px;
+    background:#FAF5E8;border:1px solid #F0E7D2;border-radius:3px;font-size:13.5px;line-height:1.6;max-width:280px}
+  .goal:before{content:"";position:absolute;left:13px;top:18px;width:9px;height:9px;border-radius:50%;border:1.5px solid #D8C79B}
+  .goal.done{color:var(--ink3);text-decoration:line-through;background:#F6F4EF}
+  .goal .x{position:absolute;right:4px;top:3px;font-size:14px;color:var(--ink3);border:none;background:none;padding:2px 5px;opacity:0}
+  .goal:hover .x{opacity:1}
+  .mini-btn{border:1px dashed var(--line2);background:none;border-radius:3px;padding:11px 14px;color:var(--ink3);font-size:12.5px}
+  .inline-form{display:none;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .inline-form.show{display:flex}
+  .inline-form input[type=text]{border:1px solid var(--line2);border-radius:3px;padding:9px 11px;width:210px;outline:none;font-size:12.5px;background:#fff}
+  .inline-form button{border:1px solid var(--line2);background:#fff;border-radius:3px;padding:9px 12px;font-size:12px}
+
+  .view{display:none}
+  .view.active{display:block}
+  .section-bar{border-top:1px solid var(--line);margin-top:20px;padding-top:15px;display:flex;gap:22px;align-items:flex-start}
+  .col-tasks{width:470px;flex:none}
+  .col-palette{flex:1;border-left:1px solid var(--line);padding-left:24px}
+  .head-line{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+  .head-line b{font-weight:500;font-size:15px}
+  .head-line span{font-size:11.5px;color:var(--ink3)}
+  .task-row{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px solid var(--line);min-height:40px}
+  .task-row:last-child{border-bottom:none}
+  .task-row.done .task-title{color:var(--ink3);text-decoration:line-through}
+  .task-title{font-size:13.5px;line-height:1.55;cursor:pointer;min-width:0}
+  .task-meta{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+  .dot{width:13px;height:13px;border-radius:50%;flex:none}
+  .tick{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--line2);flex:none;background:none;padding:0;
+    display:flex;align-items:center;justify-content:center;font-size:11px}
+  .task-row.done .tick{background:var(--green);border-color:var(--green);color:#fff}
+  .mini-x{border:none;background:none;color:var(--ink3);font-size:15px;padding:0 3px}
+  .tag{font-size:10.5px;color:var(--ink3);white-space:nowrap;margin-right:8px}
+  .tag.warn{color:var(--red)}
+
+  .input-zone{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+  .input-zone textarea{width:100%;min-height:62px;border:1px solid var(--line2);border-radius:4px;padding:9px 11px;
+    resize:vertical;outline:none;font-size:12.5px;background:#fff;line-height:1.7}
+  .input-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line2);background:#fff;border-radius:4px;padding:9px 13px;font-size:12.5px}
+  .btn.primary{background:#F6F3EB}
+  .btn.tiny{padding:6px 9px;font-size:11.5px}
+  .mic.on{background:#F3EEE2;border-color:#D9CBAE}
+  .backup-ops{display:flex;gap:6px;flex:none}
+
+  .palette{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center}
+  .pal{display:flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid transparent;border-radius:20px;user-select:none}
+  .pal span{font-size:12px;color:var(--ink2)}
+  .hint{font-size:11.5px;color:var(--ink3);margin-top:11px;line-height:1.85}
+
+  .cal-bar{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line2);margin-top:20px;padding-top:14px}
+  .nav{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink2)}
+  .nav button{border:none;background:none;font-size:18px;color:var(--ink3);padding:2px 6px;line-height:1}
+  .cal{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:12px}
+  .cal th{border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);border-right:1px solid var(--line);
+    font-weight:400;color:var(--ink2);font-size:12px;padding:8px 6px;text-align:center}
+  .cal th:first-child{border-left:none;width:70px}
+  .cal th:last-child{border-right:none}
+  .cal td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);height:92px;vertical-align:top;padding:6px 5px}
+  .cal td:first-child{border-left:none;text-align:center;color:var(--ink3);font-size:12px;background:#FBFAF7}
+  .cal td:last-child{border-right:none}
+  .cal td.today{background:#FBF9F2}
+  .daynum{font-size:12px;color:var(--ink2);margin-bottom:5px}
+  .daynum.today{color:var(--red)}
+  .cal-item{display:flex;align-items:center;gap:5px;font-size:11px;line-height:1.5;margin-bottom:3px;
+    white-space:nowrap;position:relative;padding-right:2px}
+  .cal-item .dot{width:8px;height:8px;flex:none;cursor:pointer}
+  .cal-item .cal-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;cursor:text}
+  .cal-item:hover .cal-text{text-decoration:underline;text-decoration-color:var(--line2)}
+  .cal-item.done .cal-text{text-decoration:line-through;color:var(--ink3)}
+  .cal-item input{border:1px solid var(--accent,#9CB4F4);border-radius:3px;padding:2px 4px;font-size:11px;
+    width:100%;outline:none;background:#fff}
+  .cal-item .cal-ops{display:none;gap:3px;flex:none;align-items:center}
+  .cal-item:hover .cal-ops,.cal-item.editing .cal-ops{display:flex}
+  .cal-item .cal-ops button{border:none;background:none;color:var(--ink3);font-size:11px;padding:0 2px;line-height:1}
+  .cal-item .cal-ops button:hover{color:var(--ink)}
+  .cal-item .cal-ops .del:hover{color:var(--red)}
+  .cal-item .cal-ops .tickmini.done{color:var(--green)}
+  .cal-add{font-size:10.5px;color:var(--ink3);border:none;background:none;padding:2px 4px;margin-top:2px;opacity:0}
+  .cal td:hover .cal-add{opacity:1}
+  .cal-add:hover{color:var(--ink)}
+  .cal-addinput{width:100%;border:1px solid #9CB4F4;border-radius:3px;padding:3px 5px;font-size:11px;outline:none;background:#fff}
+  .swatch-pop{position:absolute;left:-4px;top:20px;background:#fff;border:1px solid var(--line2);border-radius:5px;
+    padding:5px;display:flex;gap:4px;flex-wrap:wrap;width:112px;z-index:8;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+  .swatch-pop i{width:15px;height:15px;border-radius:50%;display:block;cursor:pointer;border:1px solid rgba(0,0,0,.06)}
+  .swatch-pop i:hover{transform:scale(1.15)}
+
+  .me-layout{display:flex;gap:40px;align-items:flex-start;margin-top:20px}
+  .settings{width:420px;flex:none}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .set-row .k{color:var(--ink2)}
+  .set-row input{border:1px solid var(--line2);border-radius:3px;padding:8px 10px;background:#fff;outline:none;font-size:13px;width:250px}
+  .toggle{width:42px;height:24px;border-radius:14px;background:#DEE0EA;position:relative;transition:.2s;flex:none;border:none}
+  .toggle.on{background:var(--green)}
+  .toggle i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+  .toggle.on i{left:21px}
+
+  .chat{flex:1;border-left:1px solid var(--line);padding-left:34px;min-width:0}
+  .chat-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+  .chat-head img{width:44px;height:44px;object-fit:contain}
+  .chat-head b{font-weight:500;font-size:15px}
+  .chat-head .state{font-size:11px;color:var(--green)}
+  .chat-log{height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;padding:16px;background:#FDFCF9;scrollbar-width:thin}
+  .msg{display:flex;gap:9px;margin-bottom:14px;align-items:flex-start}
+  .msg.richard img{width:28px;height:28px;object-fit:contain;flex:none;margin-top:2px}
+  .msg.me{justify-content:flex-end}
+  .msg .bubblemsg{max-width:78%;padding:10px 13px;border-radius:10px;font-size:13px;line-height:1.8;white-space:pre-wrap}
+  .msg.richard .bubblemsg{background:#fff;border:1px solid var(--line)}
+  .msg.me .bubblemsg{background:#F2EEE4;border:1px solid #E8E0CE}
+  .msg .who{font-size:10px;color:var(--ink3);margin-bottom:3px}
+  .chat-quick{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+  .chat-quick button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:11.5px;color:var(--ink2)}
+  .chat-quick button:hover{border-color:var(--line2)}
+  .chat-input{display:flex;gap:8px;margin-top:11px}
+  .chat-input input{flex:1;border:1px solid var(--line2);border-radius:4px;padding:11px 12px;outline:none;font-size:13px;background:#fff}
+  .chat-note{font-size:11px;color:var(--ink3);margin-top:9px;line-height:1.7}
+  .voice-tip{display:none;margin-top:9px;padding:10px 12px;border:1px solid #EBC9C1;background:#FDF6F4;
+    border-radius:4px;font-size:11.5px;line-height:1.8;color:#8B5A50}
+  .voice-tip.show{display:block}
+
+  .recap-entry{margin-bottom:18px;border:1px solid var(--line2);border-radius:6px;background:#FAF7EF;padding:14px 16px}
+  .recap-entry .rt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .recap-entry .rt b{font-weight:500;font-size:13.5px}
+  .recap-entry .rt span{font-size:10.5px;color:var(--ink3)}
+  .recap-entry p{font-size:12px;color:var(--ink2);line-height:1.8;margin:8px 0 12px}
+  .recap-entry button{border:1px solid var(--line2);background:#fff;border-radius:4px;padding:8px 13px;font-size:12px}
+  .recap-entry .unread{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
+  .recap-inline{display:flex;align-items:center;gap:12px;margin-top:14px;padding:11px 14px;border:1px solid var(--line2);border-radius:6px;background:#FAF7EF}
+  .recap-inline img{width:34px;height:34px;object-fit:contain;flex:none}
+  .recap-inline .ri-txt{min-width:0;flex:1}
+  .recap-inline .ri-txt b{display:block;font-size:12.5px;font-weight:500;margin-bottom:2px}
+  .recap-inline .ri-txt span{display:block;font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .recap-inline button{border:1px solid var(--line2);background:#fff;border-radius:4px;padding:7px 13px;font-size:12px;cursor:pointer;white-space:nowrap}
+  .recap-inline button:hover{border-color:var(--ink);color:var(--ink)}
+  .recap-inline .unread{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-left:5px;vertical-align:middle}
+  .recap-inline button:disabled,.recap-entry button:disabled{opacity:.45;cursor:not-allowed;border-color:var(--line2)}
+  /* 大模型思考中：三圆点依次脉冲（AI 原生界面） */
+  @keyframes thinkPulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.25)}}
+  .think-dots{display:inline-flex;align-items:center;gap:4px;height:18px;vertical-align:middle}
+  .think-dots i{width:5px;height:5px;border-radius:50%;background:#6366F1;display:block;animation:thinkPulse 1.2s ease-in-out infinite}
+  .think-dots i:nth-child(2){animation-delay:.2s}
+  .think-dots i:nth-child(3){animation-delay:.4s}
+  .msg.richard.thinking .bubblemsg{background:none;border:none;padding:0;max-width:none;box-shadow:none}
+  body.linear-ui .msg.richard.thinking .bubblemsg{background:none;border:none;color:inherit}
+  .mailbox-entry{display:flex;align-items:center;gap:12px;margin-bottom:14px;border:1px solid var(--line2);border-radius:7px;background:#FFFCF6;padding:10px 13px}
+  .mailbox-entry .mbico{width:36px;height:40px;flex:none;display:flex;align-items:center;justify-content:center}
+  .mailbox-entry .mbico svg,.mailbox-entry .mbico img{width:100%;height:100%;object-fit:contain}
+  .mailbox-entry .mtxt{flex:1;min-width:0}
+  .mailbox-entry .mtxt b{display:block;font-weight:500;font-size:13px}
+  .mailbox-entry .mtxt span{font-size:11px;color:var(--ink3)}
+  .mailbox-entry button{border:1px solid var(--line2);background:#fff;border-radius:4px;padding:7px 11px;font-size:11.5px;flex:none}
+  .qm{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;
+    border:1px solid var(--line2);background:#fff;color:var(--ink3);font-size:10px;padding:0;margin-left:6px;
+    cursor:pointer;vertical-align:middle;line-height:1}
+  .qm:hover{border-color:var(--ink2);color:var(--ink2)}
+  .hint-modal .modal-box{max-width:460px}
+  .hint-modal p{font-size:12.5px;line-height:2;color:var(--ink2);margin:0 0 4px}
+
+  .mb-modal{position:fixed;inset:0;background:rgba(48,44,38,.34);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
+  .mb-modal.show{display:flex}
+  .mb-shell{width:100%;max-width:1180px;height:100%;max-height:820px;background:#FCFBF7;border:1px solid var(--line2);border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
+  .mb-top{height:70px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px;border-bottom:1px solid var(--line);background:#FFFDF8}
+  .mb-brand{display:flex;align-items:center;gap:12px}
+  .mb-brand .mbico{width:34px;height:40px;flex:none}
+  .mb-brand .mbico svg,.mb-brand .mbico img{width:100%;height:100%;object-fit:contain}
+  .mb-brand b{font-weight:500;font-size:15.5px;display:block;line-height:1.3}
+  .mb-brand small{font-size:11px;color:var(--ink3)}
+  .mb-top-ops{display:flex;align-items:center;gap:10px}
+  .mb-top-ops .qm{margin-left:0}
+  .mb-x{border:none;background:none;font-size:22px;color:var(--ink3);line-height:1;padding:0 2px}
+  .mb-body{flex:1;display:flex;min-height:0}
+  .mb-folder{width:160px;flex:none;border-right:1px solid var(--line);padding:20px 12px;background:#FAF8F3}
+  .mb-folder button{display:block;width:100%;text-align:left;border:none;background:none;padding:10px 12px;font-size:12.5px;
+    color:var(--ink2);border-radius:5px;margin-bottom:3px}
+  .mb-folder button:hover{background:#F3EFE6}
+  .mb-folder button.on{background:#EFEADF;color:var(--ink)}
+  .mb-list{width:340px;flex:none;border-right:1px solid var(--line);overflow-y:auto;padding:20px 16px;background:#FDFCF9}
+  .mb-list-t{font-size:10.5px;color:var(--ink3);letter-spacing:.08em;margin-bottom:14px}
+  .mail-card{position:relative;border:1px solid var(--line);border-radius:7px;background:#FFFDF8;padding:12px 14px;margin-bottom:11px;cursor:pointer}
+  .mail-card:hover{border-color:var(--line2)}
+  .mail-card.on{border-color:#CFC5B2;background:#FFFBF0;box-shadow:0 1px 6px rgba(80,70,50,.06)}
+  .mail-card .mh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .mail-card .mh b{font-weight:500;font-size:13px}
+  .mail-card .mh span{font-size:10.5px;color:var(--ink3)}
+  .mail-card p{font-size:11.5px;line-height:1.8;color:var(--ink3);margin:7px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mail-card .paw{position:absolute;right:12px;bottom:11px;font-size:11px;color:var(--red)}
+  .mail-card .fav{position:absolute;right:12px;top:11px;color:#D9A93F;font-size:12px}
+  .mb-read{flex:1;min-width:0;overflow-y:auto;padding:24px 28px;background:#FCFBF7}
+  .paper{background:#FFFBF2;border:1px solid #EFE6D5;border-radius:5px;min-height:100%;padding:26px 30px;display:flex;flex-direction:column}
+  .paper-top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .paper-top img{width:34px;height:34px;object-fit:contain}
+  .paper-top b{font-weight:500;font-size:13px;color:#5C5347}
+  .paper-done{font-size:11.5px;color:var(--ink3);border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px;line-height:1.9}
+  .paper-body{font-size:13.5px;line-height:2.2;color:#4A443A;white-space:pre-wrap;flex:1}
+  .paper-sign{text-align:right;font-size:19px;color:#8C6D42;margin-top:22px;font-family:Georgia,"Songti SC",serif;font-style:italic}
+  .paper-ops{display:flex;gap:9px;margin-top:18px}
+  .paper-ops button{border:1px solid var(--line2);background:#fff;border-radius:4px;padding:10px 14px;font-size:12px;flex:1}
+  .paper-ops button.pri{background:#F6F3EB}
+  .mb-empty{font-size:12px;color:var(--ink3);text-align:center;padding:64px 20px;line-height:2}
+
+  .letter{position:fixed;inset:0;background:rgba(48,44,38,.32);display:none;align-items:center;justify-content:center;z-index:45;padding:20px}
+  .letter.show{display:flex}
+  .letter-box{background:#FFFDF7;border:1px solid var(--line2);border-radius:8px;width:100%;max-width:560px;
+    max-height:86vh;display:flex;flex-direction:column;position:relative}
+  .letter-top{padding:20px 26px 0;display:flex;align-items:center;justify-content:space-between}
+  .letter-top .t{font-size:11.5px;color:var(--ink3);letter-spacing:.12em}
+  .letter-top .x{border:none;background:none;font-size:19px;color:var(--ink3);line-height:1}
+  .letter-scroll{flex:1;overflow-y:auto;padding:14px 26px 20px;scrollbar-width:thin}
+  .letter-from{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--ink3);margin-bottom:16px}
+  .letter-from img{width:30px;height:30px;object-fit:contain}
+  .letter-done{background:#F6F2E7;border:1px solid #EFE7D2;border-radius:6px;padding:12px 15px;margin-bottom:18px}
+  .letter-done .lt{font-size:10.5px;color:var(--ink3);letter-spacing:.08em;margin-bottom:7px}
+  .letter-done div.item{font-size:12.5px;color:#5A554B;line-height:2.05}
+  .letter-done div.item span{color:var(--green);margin-right:8px}
+  .letter-prose{font-size:13.5px;line-height:2.15;color:#454036;white-space:pre-wrap}
+  .letter-sign{text-align:right;font-size:11.5px;color:var(--ink3);margin-top:18px}
+  .letter-keep{margin-top:16px;font-size:11.5px;color:var(--ink3);line-height:1.8;text-align:center}
+  .letter-bottom{padding:0 26px 20px;display:flex;gap:9px}
+  .letter-bottom button{flex:1;border:1px solid var(--line2);background:#fff;border-radius:4px;padding:11px;font-size:12.5px}
+  .letter-bottom .primary{background:#F6F3EB}
+
+  .tabbar{position:fixed;left:0;right:0;bottom:0;height:58px;background:rgba(252,252,252,.97);border-top:1px solid var(--line2);
+    display:flex;z-index:20}
+  .tab{flex:1;text-align:center;font-size:12px;color:var(--ink3);border:none;background:none;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .tab.active{color:var(--ink)}
+  .tab i{width:7px;height:7px;border-radius:50%;background:transparent}
+  .tab.active i{background:var(--red)}
+
+  .modal{position:fixed;inset:0;background:rgba(48,44,38,.3);display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+  .modal.show{display:flex}
+  .modal-box{background:#fff;border:1px solid var(--line2);border-radius:8px;padding:26px 28px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto}
+  .modal-box h2{font-size:19px;font-weight:500;margin:0 0 10px;line-height:1.6}
+  .modal-box h3{font-size:16px;font-weight:500;margin:0 0 14px}
+  .modal-box p{font-size:12.5px;color:var(--ink2);line-height:1.85;margin:0 0 18px}
+  .modal-box label{display:block;font-size:11px;color:var(--ink3);letter-spacing:.06em;margin:14px 0 6px}
+  .modal-box input[type=text],.modal-box input[type=date],.modal-box select,.modal-box textarea{
+    width:100%;border:1px solid var(--line2);border-radius:3px;padding:10px 11px;background:#fff;outline:none;font-size:13px}
+  .modal-actions{display:flex;gap:9px;margin-top:22px;flex-wrap:wrap}
+  .modal-actions .btn{flex:1;text-align:center}
+  .modal-actions .danger{color:var(--red);border-color:#EBC9C1}
+  .color-picks{display:flex;flex-wrap:wrap;gap:8px}
+  .cpick{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+  .cpick.sel{border-color:var(--ink)}
+  .cand{border:1px solid var(--line);border-radius:4px;padding:10px;margin-bottom:9px}
+  .cand input{width:100%;border:none;outline:none;font-size:13px;background:transparent}
+  .cand .row{display:flex;gap:8px;margin-top:8px;align-items:center}
+  .cand .row input{font-size:11.5px;color:var(--ink2)}
+  .cand .row select{width:auto;padding:5px;font-size:11.5px}
+  .toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#383430;color:#fff;
+    font-size:12.5px;padding:10px 18px;border-radius:4px;opacity:0;transition:.2s;pointer-events:none;z-index:60}
+  .toast.show{opacity:1}
+  @media(max-width:1050px){.me-layout{flex-direction:column;gap:20px}.settings,.chat{width:100%;padding-left:0;border-left:none}}
+  @media(max-width:900px){.top-rule{flex-direction:column;gap:6px}.dog-zone{width:290px;height:168px}
+    .dog-zone img.richard{width:290px}.bubble{position:relative;left:0;top:-6px;margin-bottom:10px;width:100%}
+    .bubble:after{display:none}.section-bar{flex-direction:column;gap:16px}.col-tasks,.col-palette{width:100%;border-left:none;padding-left:0}}
+
+
+  /* ===== UI/UX Pro Max 优化层 ===== */
+  /* 依据 skill 查询结果：Diary & Journal App 配色 + Journaling 字体配对（Kalam/Patrick Hand）
+     原则：只做令牌化、无障碍、触控增强；不改结构、不改布局，随时可整块删除回退。 */
+  :root{
+    --ux-primary:#92400E; --ux-on-primary:#FFFFFF;
+    --ux-secondary:#A16207; --ux-accent:#6366F1;
+    --ux-bg:#FFFBEB; --ux-fg:#0F172A; --ux-card:#FFFFFF;
+    --ux-muted:#F8F3F0; --ux-muted-fg:#475569;
+    --ux-border:#F1E8E2; --ux-danger:#DC2626;
+    --ux-ring:#92400E;
+    --ux-ease:cubic-bezier(0.16,1,0.3,1);
+    --ux-t-hover:.18s; --ux-t-base:.32s;
+  }
+  /* 手写展示字（Kalam）+ 易读正文字（Patrick Hand）仅用于英文与数字点缀；
+     中文正文仍用系统字体，保证可读，不强行套手写体。 */
+  /* 本地手写字体栈：本机装了 Kalam/Patrick Hand 就用，否则回退系统手写体，不联网、不阻塞 */
+  .ux-hand{font-family:"Kalam","Patrick Hand","Segoe Print","Bradley Hand","Comic Sans MS",cursive}
+
+  /* 触控目标 ≥44px，相邻间距 ≥8px（skill: Touch Spacing / Touch Target）
+     仅对文字操作按钮生效；小图标按钮保持原尺寸，避免撑成椭圆 */
+  .btn,.mini-btn,.tab,.paper-ops button,.letter-bottom button,.modal-actions .btn,
+  .recap-entry button,.recap-inline button,.mailbox-entry button,#openMailbox,#openRecap,#riOpen{min-height:44px}
+  .qm{width:22px;height:22px;min-height:22px}
+  .input-actions,.modal-actions,.letter-bottom,.paper-ops,.chat-quick,.backup-ops{gap:8px}
+
+  /* 可见焦点环（skill: focus states visible） */
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,
+  [tabindex]:focus-visible{outline:2px solid var(--ux-ring);outline-offset:2px}
+
+  /* 平滑 hover 反馈 150-300ms（skill: hover states 150-300ms） */
+  button,.tab,.mail-card,.goal,.pal,.cal-item{transition:background var(--ux-t-hover) var(--ux-ease),
+    border-color var(--ux-t-hover) var(--ux-ease),color var(--ux-t-hover) var(--ux-ease),
+    transform var(--ux-t-hover) var(--ux-ease)}
+  .btn:hover,.mini-btn:hover,.mail-card:hover,.goal:hover{transform:translateY(-1px)}
+  .btn:active,.mini-btn:active{transform:translateY(0)}
+
+  /* 文字对比度：次要文字加深到 #475569（≥4.5:1），提醒红用 #DC2626 */
+  .tag.warn,.daynum.today{color:var(--ux-danger)}
+  .label,.hint,.chat-note,.mb-list-t,.voice-tip{color:var(--ux-muted-fg)}
+
+  /* 正文行高与换行：内容驱动高度，避免裁切（skill: Text Reflow and Spacing） */
+  .task-title,.paper-body,.letter-prose,.bubble .btxt{line-height:1.6}
+
+  /* 尊重减少动效（skill: prefers-reduced-motion） */
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important;scroll-behavior:auto!important}
+  }
+
+  /* 响应式自检断点 375 / 768 / 1024 / 1440（skill checklist） */
+  @media(max-width:420px){
+    .app{padding-left:16px;padding-right:16px}
+    .dog-zone img.richard{width:100%}
+    .settings,.col-tasks,.col-palette{width:100%}
+  }
+
+
+  /* ===== Linear / Notion 极简生产力风格（可回退：删 body 的 linear-ui 类） ===== */
+  /* 本地等价实现 Tailwind 设计令牌（zinc 色板 / max-w-4xl / 间距刻度）+ Lucide 内联 SVG
+     不依赖任何外链 CDN 或网络字体，避免本地打开卡死；全部功能与结构保持不变。 */
+  body.linear-ui,html:has(body.linear-ui){
+    --tw-bg:#FAFAFA; --tw-surface:#FFFFFF; --tw-border:#E4E4E7;
+    --tw-border-strong:#D4D4D8; --tw-fg:#18181B; --tw-fg-2:#52525B;
+    --tw-fg-3:#71717A; --tw-accent:#18181B; --tw-green:#22C55E;
+    --tw-radius:8px; --tw-shadow:0 1px 2px rgba(24,24,27,.04);
+  }
+  body.linear-ui{
+    background:var(--tw-bg);color:var(--tw-fg);
+    font-family:"Inter","Geist","SF Pro Display","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:14px;line-height:1.6;letter-spacing:-.005em;
+    -webkit-font-smoothing:antialiased;
+  }
+  body.linear-ui *{box-sizing:border-box}
+  body.linear-ui .app{
+    max-width:896px;margin:0 auto;padding:56px 40px 120px;background:var(--tw-bg);
+  }
+  body.linear-ui .lu{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:7px}
+  body.linear-ui .tab .lu{width:18px;height:18px;margin:0 0 5px}
+
+  /* 通用容器：白底 + 1px zinc-200 细边框 + 轻阴影 */
+  body.linear-ui .mailbox-entry,body.linear-ui .recap-entry,body.linear-ui .recap-inline,
+  body.linear-ui .chat-log,body.linear-ui .modal-box,body.linear-ui .letter-box,
+  body.linear-ui .mb-shell,body.linear-ui .goal{
+    background:var(--tw-surface);border:1px solid var(--tw-border);
+    border-radius:var(--tw-radius);box-shadow:var(--tw-shadow);
+  }
+
+  /* 顶部：去繁就简，狗与目标卡片并排，留白开阔 */
+  body.linear-ui .top-rule{
+    border-top:none;margin:0 0 48px;padding:0 0 40px;
+    border-bottom:1px solid var(--tw-border);align-items:center;gap:36px;
+  }
+  body.linear-ui .dog-zone{width:360px;height:190px}
+  body.linear-ui .dog-zone img.richard{width:300px}
+  body.linear-ui .goals{flex:1;padding:0}
+  body.linear-ui .label{font-size:11px;font-weight:600;color:var(--tw-fg-3);letter-spacing:.06em;margin-bottom:14px}
+  body.linear-ui .goal{
+    font-size:13px;padding:10px 28px 10px 28px;margin:0 8px 8px 0;
+    border-radius:6px;color:var(--tw-fg);
+  }
+  body.linear-ui .goal:before{left:11px;top:15px;width:7px;height:7px;border:1.5px solid var(--tw-fg-3)}
+  body.linear-ui .goal.done{background:#F4F4F5;color:var(--tw-fg-3)}
+  body.linear-ui .mini-btn{
+    border:1px solid var(--tw-border);background:var(--tw-surface);color:var(--tw-fg-2);
+    border-radius:6px;padding:9px 13px;font-size:12.5px;
+  }
+  body.linear-ui .mini-btn:hover{border-color:var(--tw-border-strong);color:var(--tw-fg)}
+
+  /* 标题：克制、字重清晰，杜绝花哨 */
+  body.linear-ui .head-line{margin-bottom:20px;gap:12px}
+  body.linear-ui .head-line b{font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--tw-fg)}
+  body.linear-ui .head-line span{font-size:12px;color:var(--tw-fg-3)}
+
+  /* 区块：开阔节奏 */
+  body.linear-ui .section-bar{border-top:none;margin-top:0;padding-top:0;gap:32px}
+  body.linear-ui .col-tasks{width:100%;max-width:560px}
+  body.linear-ui .col-palette{border-left:1px solid var(--tw-border);padding-left:28px}
+  body.linear-ui .task-row{border-bottom:1px solid var(--tw-border);padding:13px 2px;min-height:48px}
+  body.linear-ui .task-title{font-size:13.5px;color:var(--tw-fg)}
+  body.linear-ui .tag{font-size:11px;color:var(--tw-fg-3)}
+  body.linear-ui .tick{width:16px;height:16px;border:1.5px solid var(--tw-border-strong);border-radius:50%}
+  body.linear-ui .task-row.done .tick{background:var(--tw-accent);border-color:var(--tw-accent)}
+
+  /* Pill Badge + 4px 绿色微小指示灯（任务类型标签） */
+  body.linear-ui .pal{
+    background:#F4F4F5;border:1px solid var(--tw-border);border-radius:999px;
+    padding:5px 11px;gap:7px;margin-bottom:4px;
+  }
+  body.linear-ui .pal span{font-size:12px;color:var(--tw-fg-2)}
+  body.linear-ui .pal .dot{
+    position:relative;width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;
+  }
+  body.linear-ui .pal .dot::after{
+    content:"";position:absolute;right:-3px;top:-3px;width:4px;height:4px;
+    border-radius:50%;background:var(--tw-green);box-shadow:0 0 0 1.5px #fff;
+  }
+
+  /* 按钮：Linear 式深色主按钮 + 白底次按钮 */
+  body.linear-ui .btn{
+    background:var(--tw-surface);border:1px solid var(--tw-border);border-radius:6px;
+    padding:9px 14px;font-size:12.5px;font-weight:500;color:var(--tw-fg);
+    display:inline-flex;align-items:center;gap:2px;
+  }
+  body.linear-ui .btn:hover{border-color:var(--tw-border-strong)}
+  body.linear-ui .btn.primary{
+    background:var(--tw-accent);color:#fff;border-color:var(--tw-accent);
+  }
+  body.linear-ui .btn.primary:hover{background:#27272A}
+  body.linear-ui .btn.primary .lu{color:#fff}
+
+  /* 输入区：细边框白底 */
+  body.linear-ui .input-zone{border-top:1px solid var(--tw-border);padding-top:24px;margin-top:28px}
+  body.linear-ui .input-zone textarea,body.linear-ui .chat-input input,
+  body.linear-ui .inline-form input[type=text],body.linear-ui .set-row input,
+  body.linear-ui .modal-box input,body.linear-ui .modal-box textarea{
+    background:var(--tw-surface);border:1px solid var(--tw-border);border-radius:6px;
+    padding:10px 12px;font-size:13px;color:var(--tw-fg);
+  }
+  body.linear-ui .input-zone textarea:focus,body.linear-ui .chat-input input:focus,
+  body.linear-ui .inline-form input:focus,body.linear-ui .set-row input:focus{
+    outline:none;border-color:var(--tw-accent);box-shadow:0 0 0 2px rgba(24,24,27,.08);
+  }
+
+  /* ? 提示按钮：极简圆形线性图标 */
+  body.linear-ui .qm{
+    width:18px;height:18px;min-height:18px;border:1px solid var(--tw-border-strong);
+    border-radius:50%;background:var(--tw-surface);color:var(--tw-fg-3);
+    font-size:0;padding:0;display:inline-flex;align-items:center;justify-content:center;
+  }
+  body.linear-ui .qm::before{
+    content:"?";font-size:10px;font-weight:600;line-height:1;color:var(--tw-fg-3);
+  }
+  body.linear-ui .qm:hover{color:var(--tw-fg);border-color:var(--tw-fg-3)}
+
+  /* 日历：白底细线网格，克制日期标记 */
+  body.linear-ui .cal-bar{border-top:none;margin-top:0;padding-top:0;margin-bottom:20px}
+  body.linear-ui .cal{background:var(--tw-surface);border:1px solid var(--tw-border);border-radius:var(--tw-radius);overflow:hidden}
+  body.linear-ui .cal th,body.linear-ui .cal td{border-color:var(--tw-border)}
+  body.linear-ui .cal th{font-size:11px;font-weight:600;color:var(--tw-fg-3);letter-spacing:.04em;padding:11px 6px;background:#FAFAFA}
+  body.linear-ui .cal td{height:98px;padding:8px 6px}
+  body.linear-ui .cal td:first-child,body.linear-ui .cal td.today{background:transparent}
+  body.linear-ui .daynum{font-size:11.5px;color:var(--tw-fg-3)}
+  body.linear-ui .daynum.today{color:var(--tw-fg);font-weight:600}
+  body.linear-ui .cal-item{font-size:11.5px}
+
+  /* 我的页：设置 + 对话两栏 */
+  body.linear-ui .me-layout{gap:40px}
+  body.linear-ui .settings{width:400px}
+  body.linear-ui .set-row{border-bottom:1px solid var(--tw-border);padding:14px 0}
+  body.linear-ui .set-row .k{color:var(--tw-fg-2);font-size:13px}
+  body.linear-ui .toggle{background:#E4E4E7;border-radius:999px}
+  body.linear-ui .toggle.on{background:var(--tw-accent)}
+  body.linear-ui .chat{border-left:1px solid var(--tw-border);padding-left:36px}
+  body.linear-ui .chat-log{border-radius:8px;height:300px}
+  body.linear-ui .msg .bubblemsg{border-radius:8px;font-size:13px}
+  body.linear-ui .msg.richard .bubblemsg{background:#F4F4F5;border:1px solid var(--tw-border);color:var(--tw-fg)}
+  body.linear-ui .msg.me .bubblemsg{background:var(--tw-accent);border:1px solid var(--tw-accent);color:#fff}
+  body.linear-ui .mailbox-entry,body.linear-ui .recap-entry{padding:16px 18px;border-radius:8px}
+  body.linear-ui .mailbox-entry button,body.linear-ui .recap-entry button{
+    border:1px solid var(--tw-border);background:var(--tw-surface);border-radius:6px;
+    color:var(--tw-fg);font-size:12px;font-weight:500;
+  }
+  body.linear-ui .mailbox-entry button:hover,body.linear-ui .recap-entry button:hover{border-color:var(--tw-border-strong)}
+  body.linear-ui .recap-entry button:disabled:hover,body.linear-ui .recap-inline button:disabled:hover{border-color:var(--line2)}
+
+  /* 弹窗与信箱：细边框，无厚重感 */
+  body.linear-ui .mb-modal,body.linear-ui .modal,body.linear-ui .letter{background:rgba(24,24,27,.36)}
+  body.linear-ui .mb-shell{border:1px solid var(--tw-border);border-radius:10px}
+  body.linear-ui .mb-top{background:var(--tw-surface);border-bottom:1px solid var(--tw-border)}
+  body.linear-ui .mb-folder,body.linear-ui .mb-list,body.linear-ui .mb-read{background:var(--tw-surface)}
+  body.linear-ui .mb-folder button.on{background:#F4F4F5;color:var(--tw-fg);border-left:2px solid var(--tw-accent);border-radius:4px}
+  body.linear-ui .mail-card{border:1px solid var(--tw-border);border-radius:8px;background:var(--tw-surface)}
+  body.linear-ui .mail-card.on{border-color:var(--tw-accent);background:var(--tw-surface)}
+  body.linear-ui .modal-box h2,body.linear-ui .modal-box h3{font-weight:600;letter-spacing:-.02em}
+  body.linear-ui .modal-actions .btn.primary,body.linear-ui .letter-bottom .primary,
+  body.linear-ui .paper-ops .pri{background:var(--tw-accent);color:#fff;border-color:var(--tw-accent)}
+
+  /* 底部导航：白底 + 1px 细线，Lucide 图标 + 选中态 */
+  body.linear-ui .tabbar{
+    background:var(--tw-surface);border-top:1px solid var(--tw-border);
+    max-width:896px;left:50%;transform:translateX(-50%);right:auto;width:100%;
+  }
+  body.linear-ui .tab{font-size:11px;color:var(--tw-fg-3);font-weight:500;gap:0}
+  body.linear-ui .tab.active{color:var(--tw-fg)}
+  body.linear-ui .tab i{display:none}
+
+  /* 气泡 / Toast */
+  body.linear-ui .bubble{background:var(--tw-surface);border:1px solid var(--tw-border);border-radius:8px;box-shadow:0 4px 16px rgba(24,24,27,.08)}
+  body.linear-ui .bubble:after{background:var(--tw-surface);border-color:var(--tw-border)}
+  body.linear-ui .toast{background:var(--tw-accent);border-radius:6px}
+
+  @media(max-width:860px){
+    body.linear-ui .app{padding:32px 20px 100px}
+    body.linear-ui .top-rule{flex-direction:column;align-items:flex-start;gap:20px}
+    body.linear-ui .dog-zone{width:100%;max-width:340px}
+    body.linear-ui .col-tasks,.col-palette,.settings,.chat{width:100%;max-width:none;border-left:none;padding-left:0}
+  }
+
+  /* 圆形语音/发送按钮：只留图标，不重复文字 */
+  body.linear-ui .voice-orb{
+    width:44px;height:44px;min-height:44px;padding:0;
+    border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    background:var(--tw-accent);color:#fff;border:1px solid var(--tw-accent);flex:none;
+  }
+  body.linear-ui .voice-orb .lu{width:18px;height:18px;margin:0}
+  body.linear-ui .voice-orb:hover{background:#27272A;border-color:#27272A}
+  body.linear-ui .voice-orb.on{background:var(--tw-green);border-color:var(--tw-green)}
+  body.linear-ui .voice-orb.on .lu{color:#fff}
+</style>
+<script>
+/* 网页版桥接：免 Key 大模型 + 浏览器语音识别（桌面端由 preload 注入真实 window.crownpaw，不覆盖） */
+(function(){
+  if(window.crownpaw) return;
+  function callOpenAI(url,model,msgs,timeoutMs){
+    var ctrl=new AbortController(),tm=setTimeout(function(){ctrl.abort()},timeoutMs);
+    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
+      body:JSON.stringify({model:model,messages:msgs,max_tokens:240})})
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+      .then(function(j){var t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+        return {ok:!!t,text:(t||'').trim()};}).finally(function(){clearTimeout(tm)});
+  }
+  var AI_URL='https://www.grexlabs.in/api/v1/chat/completions';
+  var AI_BACKUP='https://text.pollinations.ai/openai/chat/completions';
+  window.crownpaw={
+    isDesktop:false,
+    notify:function(){},openMain:function(){},
+    aiChat:function(payload){
+      var msgs=[{role:'system',content:payload.system||''}].concat(payload.history||[])
+        .concat([{role:'user',content:payload.message||''}]);
+      return callOpenAI(AI_URL,'deepseek/deepseek-v4:free',msgs,26000).then(function(r){return r.ok?r:callOpenAI(AI_BACKUP,'openai-fast',msgs,26000)}).catch(function(){return callOpenAI(AI_BACKUP,'openai-fast',msgs,26000)}).catch(function(){return {ok:false,text:''}});
+    },
+    onVoiceResult:function(fn){window.__crownpawVoiceResult=fn},
+    voiceListen:function(){
+      var SR=window.webkitSpeechRecognition||window.SpeechRecognition;
+      if(!SR) return Promise.resolve({ok:false,reason:'no-edge'});
+      try{
+        var rec=new SR();rec.lang='zh-CN';rec.interimResults=false;rec.continuous=false;
+        window.__crownpawRec=rec;
+        rec.onresult=function(e){
+          var t='';for(var i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;
+          if(window.__crownpawVoiceResult) window.__crownpawVoiceResult(t.trim());
+        };
+        rec.onerror=function(){if(window.__crownpawVoiceResult) window.__crownpawVoiceResult('')};
+        rec.onend=function(){window.__crownpawRec=null};
+        rec.start();
+        return Promise.resolve({ok:true});
+      }catch(e){return Promise.resolve({ok:false,reason:'unsupported'})}
+    },
+    voiceStop:function(){if(window.__crownpawRec){try{window.__crownpawRec.stop()}catch(e){}}}
+  };
+})();
+</script>
+</head>
+<body class="linear-ui">
+<div class="app">
+  <div class="top-rule">
+    <div class="dog-zone">
+      <img class="richard" id="richard" src="assets/richard-crown.png" alt="Richard" title="点我一下">
+      <div class="bubble" id="bubble">
+        <img id="bubbleFace" src="assets/face-smug.png" alt="">
+        <div><div class="bwho" id="bubbleWho">Richard</div><div class="btxt" id="bubbleText"></div></div>
+      </div>
+    </div>
+    <div class="goals">
+
+      <div class="label">长 期 目 标 / 重 要 任 务</div>
+      <div id="goalList"></div>
+      <button class="mini-btn" id="addGoal">＋ 添加目标</button>
+      <div class="inline-form" id="goalForm">
+        <input type="text" id="goalInput" placeholder="想慢慢靠近的一件事">
+        <button id="goalSave">记下</button><button id="goalCancel">算了</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="view active" id="view-todo">
+    <div class="section-bar">
+      <div class="col-tasks">
+        <div class="head-line"><b>今日待办</b><span id="todayDate"></span><span id="todayCount"></span></div>
+        <div id="taskList"></div>
+        <div class="recap-inline" id="recapInline">
+          <img id="riFace" src="assets/face-smug.png" alt="">
+          <div class="ri-txt"><b>Richard 的今日回信</b><span id="riPreview">把今天的待办全部划掉，才能拆开这封信</span></div>
+          <button id="riOpen">拆开</button>
+        </div>
+        <div class="inline-form" id="taskForm">
+          <input type="text" id="taskInput" placeholder="要做什么">
+          <select id="taskType"></select>
+          <button id="taskSave">加上</button><button id="taskCancel">算了</button>
+        </div>
+        <button class="mini-btn" id="addTask" style="margin-top:10px">＋ 加一条待办</button>
+        <div class="input-zone">
+          <div class="label">语 音 或 粘 贴 · 自动拆进日程<button class="qm" aria-label="查看提示" data-hint="parse">?</button></div>
+          <textarea id="rawText" placeholder="把群通知、邮件、突然想起来的事丢进来…"></textarea>
+          <div class="input-actions">
+            <button class="btn mic voice-orb" id="micBtn" aria-label="语音输入" title="语音输入"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lu"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg></button>
+            <button class="btn primary" id="parseBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lu"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/></svg>拆一下看看</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-palette">
+        <div class="label">任 务 类 型</div>
+        <div class="palette" id="palette"></div>
+        <button class="mini-btn" id="addTypeBtn" style="margin-top:10px">＋ 自定义类型</button>
+        <div class="inline-form" id="typeForm">
+          <input type="text" id="typeName" placeholder="类型名称，如：健身">
+          <input type="color" id="typeColor" value="#7B9CD4" style="width:38px;height:34px;padding:2px;background:#fff;border:1px solid var(--line2)">
+          <button id="typeSave">添加</button><button id="typeCancel">算了</button>
+        </div>
+        <div class="hint">编辑任务<button class="qm" aria-label="查看提示" data-hint="edit">?</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-week">
+    <div class="cal-bar">
+      <div class="head-line"><b>周计划</b><button class="qm" aria-label="查看提示" data-hint="edit">?</button><span id="weekHint"></span></div>
+      <div class="nav"><button id="weekPrev">‹</button><span id="weekTitle"></span><button id="weekNext">›</button></div>
+    </div>
+    <div id="weekHost"></div>
+  </section>
+
+  <section class="view" id="view-month">
+    <div class="cal-bar">
+      <div class="head-line"><b>月计划</b><button class="qm" aria-label="查看提示" data-hint="edit">?</button><span id="monthHint"></span></div>
+      <div class="nav"><button id="monthPrev">‹</button><span id="monthTitle"></span><button id="monthNext">›</button></div>
+    </div>
+    <div id="monthHost"></div>
+  </section>
+
+  <section class="view" id="view-me">
+    <div class="me-layout">
+      <div class="settings">
+        <div class="label">设 置</div>
+        <div class="set-row"><span class="k">本王该怎么称呼你</span><input id="setName" placeholder="可不填"></div>
+        <div class="set-row"><span class="k">狗王的名字</span><input id="setSecretary" placeholder="Richard"></div>
+        <div class="set-row"><span class="k">点本王说句话</span><button class="toggle on" id="toggleTip"><i></i></button></div>
+        <div class="label" style="margin-top:24px">一 开 始 写 下 的 那 句 话</div>
+        <div class="set-row"><input id="setVision" style="width:100%" placeholder="随时可以补写"></div>
+        <div class="set-row"><span class="k">本王要记的日子</span><input type="date" id="setBirthday"></div>
+        <button class="btn" id="reAsk" style="margin-top:14px">重新问一下那个开头的问题</button>
+        <div class="set-row" style="padding-top:13px;padding-bottom:13px">
+          <span class="k">把本王记的事带走</span>
+          <span class="backup-ops">
+            <button class="btn tiny" id="exportData">导出备份</button>
+            <button class="btn tiny" id="importData">导入备份</button>
+            <input type="file" id="importFile" accept="application/json,.json" hidden>
+          </span>
+        </div>
+        <button class="btn" id="resetData" style="margin-top:8px">恢复演示数据</button>
+        <div class="hint">关于数据<button class="qm" aria-label="查看提示" data-hint="data">?</button></div>
+      </div>
+      <div class="chat">
+        <div class="mailbox-entry" id="mailboxEntry">
+          <div class="mbico" id="mailIconEntry"></div>
+          <div class="mtxt"><b>Richard 的信箱</b><span id="mailboxCount">0 封手写信</span></div>
+          <button id="openMailbox">去看看</button>
+        </div>
+        <div class="recap-entry" id="recapEntry">
+          <div class="rt"><b>本王今天看见的<span class="unread" id="recapDot" style="display:none"></span></b><span id="recapDate"></span></div>
+          <p id="recapPreview">哼，本王把你今天真做过的事写下来了。想不想看看自己往前挪了多少？</p>
+          <button id="openRecap">拆开这封信</button>
+        </div>
+        <div class="chat-head">
+          <img id="chatFace" src="assets/face-smug.png" alt="">
+          <div><b id="chatTitle">Richard</b><div class="state">在 · 替你记着这些事</div></div>
+        </div>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="chat-quick">
+          <button data-say="取消明天的会议">取消明天的会议</button>
+          <button data-say="把明天的读书改成健身">把明天的读书改成健身</button>
+          <button data-say="我明天有什么安排">我明天有什么安排</button>
+          <button data-say="今天好累，不想动了">今天好累</button>
+        </div>
+        <div class="chat-input">
+          <input id="chatInput" placeholder="跟本王说，比如：明天那个会取消了">
+          <button class="btn mic voice-orb" id="chatMic" aria-label="语音输入或发送" title="有字发送 · 空着语音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lu"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg></button>
+        </div>
+        <div class="voice-tip" id="voiceTip"></div>
+        <div class="chat-note">能听懂什么<button class="qm" aria-label="查看提示" data-hint="chat">?</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="tabbar">
+  <button class="tab active" data-view="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lu"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 12 2 2 4-4"/></svg>待办</button>
+  <button class="tab" data-view="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lu"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>周计划</button>
+  <button class="tab" data-view="month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lu"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>月计划</button>
+  <button class="tab" data-view="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lu"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>我的</button>
+</nav>
+
+<div class="modal" id="onboard">
+  <div class="modal-box">
+    <h2>在出发之前，<br>本王想记住一件事。</h2>
+    <p>你不必现在就变得多厉害。<br>先告诉本王，你想慢慢成为什么样的人。<br>路长着呢，本王会陪你一程。</p>
+    <label>你想慢慢成为什么样的人？</label>
+    <input type="text" id="obVision" placeholder="比如：想慢慢变成一个能稳稳接住事情的人">
+    <label>本王该怎么称呼你（可不填）</label>
+    <input type="text" id="obName" placeholder="比如：小家伙">
+    <div class="modal-actions"><button class="btn primary" id="obSave">就写这一句</button><button class="btn" id="obSkip">先跳过</button></div>
+  </div>
+</div>
+
+<div class="modal" id="editModal">
+  <div class="modal-box">
+    <h3>这件事</h3>
+    <label>内容</label><input type="text" id="edTitle">
+    <label>圆点颜色 / 任务类型</label><div class="color-picks" id="edColors"></div>
+    <label>那天</label><input type="date" id="edDate">
+    <label>官方截止（消息里真正的时间）</label><input type="date" id="edOfficial">
+    <label>个人提前节点（给自己留的余量）</label><input type="date" id="edPersonal">
+    <label>提醒节点</label><input type="text" id="edRemind" placeholder="如：前一天 19:00">
+    <div class="modal-actions">
+      <button class="btn danger" id="edDelete">取消任务</button>
+      <button class="btn" id="edCancel">关闭</button>
+      <button class="btn primary" id="edSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="parseModal">
+  <div class="modal-box">
+    <h3>本王拆成了几条，确认一下</h3>
+    <p>时间、内容、类型都能直接改，确认过才放进日历。</p>
+    <div id="candList"></div>
+    <div class="modal-actions"><button class="btn" id="parseCancel">先不了</button><button class="btn primary" id="parseSave">就这些，放进去</button></div>
+  </div>
+</div>
+
+<div class="letter" id="letter">
+  <div class="letter-box">
+    <div class="letter-top"><div class="t" id="letterDate"></div><button class="x" id="letterClose" aria-label="关闭信件">×</button></div>
+    <div class="letter-scroll">
+      <div class="letter-from"><img id="letterFace" src="assets/face-smug.png" alt=""><span id="letterFrom"></span></div>
+      <div class="letter-done"><div class="lt">今 天 你 做 完 了</div><div id="letterDone"></div></div>
+      <div class="letter-prose" id="letterProse"></div>
+      <div class="letter-sign" id="letterSign"></div>
+      <div class="letter-keep" id="letterKeep"></div>
+    </div>
+    <div class="letter-bottom"><button id="letterSave">收进信箱</button><button class="primary" id="letterOk">收好啦</button></div>
+  </div>
+</div>
+
+<div class="mb-modal" id="mailbox">
+  <div class="mb-shell">
+    <div class="mb-top">
+      <div class="mb-brand">
+        <div class="mbico" id="mailIconTop"></div>
+        <div><b>Richard 的信箱</b><small>本王给你留的信</small></div>
+      </div>
+      <div class="mb-top-ops">
+        <button class="qm" aria-label="查看提示" data-hint="mailbox">?</button>
+        <button class="mb-x" id="mailboxClose" aria-label="关闭信箱">×</button>
+      </div>
+    </div>
+    <div class="mb-body">
+      <aside class="mb-folder" id="mbFolder">
+        <button class="on" data-folder="all">全部信件</button>
+        <button data-folder="night">夜晚回信</button>
+        <button data-folder="birthday">生日信</button>
+        <button data-folder="festival">节日信</button>
+        <button data-folder="fav">已收藏</button>
+      </aside>
+      <div class="mb-list">
+        <div class="mb-list-t" id="mbListTitle">全 部 信 件</div>
+        <div id="mailboxList"></div>
+      </div>
+      <div class="mb-read" id="mbRead"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal hint-modal" id="hintModal">
+  <div class="modal-box">
+    <h3 id="hintTitle">小提示</h3>
+    <p id="hintText"></p>
+    <div class="modal-actions"><button class="btn primary" id="hintOk">知道啦</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY="richard-plan-v4";
+  var D=new Date(), TY=D.getFullYear(), TM=D.getMonth(), TD=D.getDate();
+  function pad(n){return n<10?"0"+n:""+n}
+  function key(y,m,d){return y+"-"+pad(m+1)+"-"+pad(d)}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function $(id){return document.getElementById(id)}
+  var THINK_DOTS="__THINKING__";
+  var THINK_HTML='<span class="think-dots" aria-label="Richard 正在想"><i></i><i></i><i></i></span>';
+  function isToday(k){return k===key(TY,TM,TD)}
+  function dateCN(k){
+    if(!k) return "那天";
+    if(k===key(TY,TM,TD)) return "今天";
+    if(k===key(TY,TM,TD+1)) return "明天";
+    if(k===key(TY,TM,TD+2)) return "后天";
+    var p=k.split("-");return Number(p[1])+"月"+Number(p[2])+"日";
+  }
+
+  var LINES={
+    late:[
+      "可以啊，小家伙，不错，我没看错你！",
+      "哼，本王就知道你能行。那件拖了很久的事，竟然真被你办了。",
+      "本王今日龙颜大悦。赏你继续前进的许可。",
+      "看吧，本王的眼光从不出错。你比自己以为的厉害得多。",
+      "拖了那么久，最后还是你赢了。本王记你一功。"
+    ],
+    zero:[
+      "嘿！今天怎么啦？如果太累就好好休息一下吧！",
+      "哼，本王准你今日休朝。躺着，也是王族的特权。",
+      "本王掐指一算——你今天在蓄力。嗯，允许了。",
+      "没事的。国王也有不上朝的日子，明天再战。",
+      "今天什么都没做？那正好，本王陪你发会儿呆。"
+    ],
+    away:[
+      "喂喂！你把本王忘了吗！？",
+      "本王在此等候多时。哼，才没有想你。",
+      "哟，还记得回来啊。本王的王冠都落灰了。",
+      "没关系的，本王一直在。你忙完了就回来。",
+      "几天不见，你倒是瘦了。本王准你补一顿好的。"
+    ],
+    normal:[
+      "今天也慢慢来，你已经在前进啦。",
+      "本王看着呢。你刚才那一下，挺利落的。",
+      "很好，本王给你记上一功。",
+      "哼，别骄傲。不过……今天确实做得不错。",
+      "日拱一卒。本王的字典里，没有“放弃”这两个字。",
+      "完成了就歇会儿，本王替你守着这些事。",
+      "本王数过了，今天你划掉了几件。赏你一个点头。",
+      "别总盯着没做完的。本王更在意你做了的。",
+      "明天的事明天再愁，今晚你说了算。",
+      "你这速度，勉强能当本王的近卫了。",
+      "看，攒着攒着就多了。本王早说过。"
+    ],
+    streak:[
+      "连续七天。哼，本王有点欣慰了。",
+      "本王宣布：你今日晋升为“还挺靠谱”。",
+      "又连着一天没断。行，本王承认你有点毅力。",
+      "照这个势头，本王的王位可以考虑分你坐坐。"
+    ],
+    add:[
+      "又往本王的日程里塞东西？行吧，本王准了。",
+      "记下了。本王会盯着你的，哼。",
+      "收到。本王已把它写进王室日程。",
+      "加了就是承诺，小家伙。本王可都记着。"
+    ],
+    comfort:[
+      "累了就靠会儿。本王的王冠借你枕一下，别嫌硬。",
+      "哼，谁准你把自己逼这么紧的？本王准你今天什么都不做。",
+      "难过就说出来，本王又不会笑你。虽然本王很想笑，但今天忍住了。",
+      "你不是一个人。本王在这儿，虽然个子不高，但站得很稳。",
+      "慢慢来。本王见过太多急着跑的人，最后都摔了。你走你的。",
+      "今天不想动就不动。地球少了你转一圈，也不会怎样——但本王会少看一眼。"
+    ],
+    cheer:[
+      "看，本王说的没错吧。你比自己以为的能干多了。",
+      "好啦好啦，本王承认你有两下子。别得意过头。",
+      "这一下干得漂亮。本王决定赏你一句真心话：你真的很棒。",
+      "你做到了。记住这个感觉，下次怀疑自己的时候拿出来用。"
+    ],
+    cancel:[
+      "准了。「%s」已从日程里划掉。不想去的事，不必勉强。",
+      "哼，取消。「%s」再也烦不到你了。本王替你挡着。",
+      "办好了。「%s」已撤下。你尽管松口气。"
+    ],
+    move:[
+      "挪好了。「%s」已经搬到%s。本王亲手改的。",
+      "准。「%s」改到%s了。别再忘。",
+      "已改。「%s」现在在%s。本王的安排，向来妥帖。"
+    ],
+    retype:[
+      "改好了。「%task」现在是%type。哼，本王眼力不错吧。",
+      "准了。「%task」归入%type。看着就顺眼多了。",
+      "已改。「%task」换成%type了。本王亲手标的色。"
+    ],
+    query:[
+      "%s你有 %n 件事：%list 本王都记着呢。",
+      "翻了翻日程，%s你共 %n 件：%list 要取消哪件，跟本王说一声。"
+    ],
+    none:[
+      "本王翻了翻，没找到这件事。你说清楚点，比如「取消明天的会议」。",
+      "嗯？本王的日程里没这一条。换个说法再说一次，本王听着。",
+      "找不到。你指的是哪件？说个词儿，本王去翻。"
+    ],
+    tease:[
+      "哼，说本王笨？本王只是懒得跟你计较。有本事好好再说一遍，本王听着。",
+      "你是在说本王笨吗？本王听见了。本王只是……假装没听清。",
+      "本王可不会承认自己没听懂。但你再说一次，本王就当第一次听。",
+      "个子矮怎么了，本王脑子好使。这句话本王确实没接住，你再说一遍。",
+      "对本王说话客气点，小家伙。不过你要是好好说，本王会认真听。"
+    ],
+    warm:[
+      "因为你是本王的人啊。别问了，问就是本王闲得慌。",
+      "哼，本王对谁都这样……才怪。就对你多一点，不许得意。",
+      "本王也不知道。大概是因为，你一回来，本王的王冠就没那么沉了。",
+      "别问这种话，本王会当真的。",
+      "因为本王看你是块料。笨拙归笨拙，但本王愿意等。"
+    ],
+    done:[
+      "划掉了。「%s」记你一功。继续。",
+      "好。「%s」完成了。本王给你记在心里。"
+    ],
+    collect:[
+      "不要爱上我，Richard 只是个传说。",
+      "喜欢吗，小家伙？不要太在意本王哦。",
+      "收就收吧。本王的字，值得你珍藏。",
+      "哼，本王就知道你舍不得扔。",
+      "别盯着看太久，本王会害羞的……才不会。",
+      "这封信以后值钱了。经本王亲笔认证。",
+      "收好了啊。弄丢了，本王可不再写第二封。",
+      "你以为本王是为了夸你才写的？想多了，本王只是顺手。"
+    ]
+  };
+  var LINES_SEEN={};
+  function pick(kind){
+    var pool=LINES[kind]||LINES.normal,n=LINES_SEEN[kind]||0,i=n%pool.length;
+    LINES_SEEN[kind]=n+1;
+    return pool[i];
+  }
+  function faceFor(kind){
+    if(kind==="late"||kind==="streak"||kind==="cheer"||kind==="done") return "assets/face-happy.png";
+    if(kind==="zero"||kind==="comfort") return "assets/face-sleep.png";
+    return "assets/face-smug.png";
+  }
+
+  var DEFAULT_TYPES=[
+    {id:"study",name:"学习内容",color:"#7B9CD4"},
+    {id:"important",name:"重要任务",color:"#D98A7A"},
+    {id:"daily",name:"日常安排",color:"#E8C46A"},
+    {id:"review",name:"复盘",color:"#8FB98C"},
+    {id:"life",name:"生活",color:"#E2A9B8"},
+    {id:"other",name:"其他",color:"#B9A6D4"},
+    {id:"fitness",name:"健身",color:"#86BFC2"},
+    {id:"creative",name:"创作",color:"#D6A070"}
+  ];
+  function seed(){
+    return {
+      types:DEFAULT_TYPES.slice(),
+      tasks:[
+        {id:1,title:"短剧剧本第三稿",type:"study",date:key(TY,TM,TD),done:false,official:key(TY,TM,TD+2),personal:key(TY,TM,TD+1),remind:"前一天 19:00"},
+        {id:2,title:"和阿哲对方案",type:"important",date:key(TY,TM,TD),done:true},
+        {id:3,title:"跑步 3 公里",type:"fitness",date:key(TY,TM,TD),done:false,remind:"当天早上 7:30"},
+        {id:4,title:"读 20 页书",type:"study",date:key(TY,TM,TD+1),done:false},
+        {id:5,title:"项目周会",type:"important",date:key(TY,TM,TD+1),done:false,remind:"前一天 19:00"},
+        {id:6,title:"周复盘",type:"review",date:key(TY,TM,TD+3),done:false},
+        {id:7,title:"整理发票",type:"daily",date:key(TY,TM,Math.max(1,TD-2)),done:true},
+        {id:8,title:"完成短剧制作",type:"important",date:key(TY,TM,Math.min(28,TD+5)),done:false,pending:true,official:key(TY,TM,Math.min(28,TD+6)),personal:key(TY,TM,Math.min(28,TD+4))},
+        {id:9,title:"英语打卡",type:"study",date:key(TY,TM,Math.max(1,TD-4)),done:true},
+        {id:10,title:"健身",type:"fitness",date:key(TY,TM,Math.min(28,TD+2)),done:false},
+        {id:11,title:"月度复盘",type:"review",date:key(TY,TM,Math.min(28,TD+8)),done:false}
+      ],
+      goals:[{id:1,text:"完成短剧制作",done:false},{id:2,text:"把身体照顾好一点",done:false},{id:3,text:"六月前存够一台相机",done:false}],
+      profile:{name:"",secretary:"Richard",vision:"",visionDate:"",birthday:"",tip:true,onboarded:false},
+      chat:[],
+      letters:[],
+      seq:12, mOffset:0, wOffset:0, lastOpen:key(TY,TM,TD), streak:0
+    };
+  }
+  var S;
+  try{var raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):seed();if(!S.tasks||!S.types||!S.profile)S=seed();if(!S.chat)S.chat=[];if(!S.letters)S.letters=[];if(!S.recapText)S.recapText={day:"",text:""};}
+  catch(e){S=seed()}
+  S.chat.forEach(function(m){if(m.text==="__THINKING__") m.text="哼，刚才那句本王没来得及回，你再说一次？"});
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},1800)}
+  var MAIL_ICON='<img src="assets/mailbox.png" alt="Richard 的信箱">';
+  var HINTS={
+    parse:"把群通知、邮件或突然想起来的事整段丢进来。本王会自动拆成几条，标好时间和类型，你确认后再放进日程。",
+    edit:"点任务文字直接改内容，点圆点换颜色，点圆圈完成，点 × 取消；点 ⋯ 可设双层 DDL 和提醒。未来任务也能在日历里直接改。",
+    data:"数据只留在这台设备的浏览器里，不上传、不排名。换设备前记得点「导出备份」，新设备上再「导入备份」。",
+    chat:"可以直接下指令：取消 / 改期 / 换类型 / 查安排 / 加一条；也可以只是想被安慰两句。复杂的话本王也会尽量接住，接不住本王会老实说。",
+    mailbox:"这里存着你亲手收下的信：夜晚回信、生日信、节日信。点左边的分类可以看某一类，点中间的信在右边拆开。想删掉一封信，点它底部的「丢掉」。"
+  };
+  function openHint(kind){
+    if(!HINTS[kind])return;
+    $("hintTitle").textContent="小提示";$("hintText").textContent=HINTS[kind];
+    $("hintModal").classList.add("show");
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-hint]"),function(b){
+    b.addEventListener("click",function(e){e.stopPropagation();openHint(b.getAttribute("data-hint"))});
+  });
+  function typeOf(id){return S.types.filter(function(t){return t.id===id})[0]||S.types[0]}
+  function dot(t){return '<span class="dot" style="background:'+t.color+'" data-type="'+t.id+'"></span>'}
+
+  var bubbleTimer=null;
+  function showTip(kind){
+    if(!S.profile.tip) return;
+    kind=kind||autoKind();
+    $("bubbleText").textContent=pick(kind);
+    $("bubbleFace").src=faceFor(kind);
+    $("bubbleWho").textContent=S.profile.secretary+" · "+({late:"有点得意",zero:"心疼你",away:"假装生气",streak:"欣慰",add:"记下了"}[kind]||"说");
+    var b=$("bubble");b.classList.add("show");
+    clearTimeout(bubbleTimer);bubbleTimer=setTimeout(function(){b.classList.remove("show")},2000);
+  }
+  function showCollectTip(){
+    $("bubbleText").textContent=pick("collect");
+    $("bubbleFace").src=faceFor("streak");
+    $("bubbleWho").textContent=S.profile.secretary+" · 有点得意";
+    var b=$("bubble");b.classList.add("show");
+    clearTimeout(bubbleTimer);bubbleTimer=setTimeout(function(){b.classList.remove("show")},2600);
+  }
+  function autoKind(){
+    var gap=Math.round((new Date(key(TY,TM,TD)+"T00:00:00")-new Date(S.lastOpen+"T00:00:00"))/86400000);
+    if(gap>=2) return "away";
+    var today=S.tasks.filter(function(t){return isToday(t.date)}),done=today.filter(function(t){return t.done});
+    if(done.some(function(t){return t.pending})) return "late";
+    if(done.length===0) return "zero";
+    if(S.streak>=5) return "streak";
+    return "normal";
+  }
+
+  function renderGoals(){
+    $("goalList").innerHTML=S.goals.map(function(g){
+      return '<div class="goal '+(g.done?"done":"")+'" data-id="'+g.id+'">'+esc(g.text)+
+        '<button class="x" data-del="'+g.id+'">×</button></div>';
+    }).join("");
+    Array.prototype.forEach.call($("goalList").querySelectorAll(".goal"),function(el){
+      el.addEventListener("click",function(e){
+        if(e.target.getAttribute("data-del")){S.goals=S.goals.filter(function(g){return g.id!=e.target.getAttribute("data-del")});save();renderGoals();return}
+        var g=S.goals.filter(function(x){return x.id==el.getAttribute("data-id")})[0];
+        if(g){g.done=!g.done;save();renderGoals()}
+      });
+    });
+  }
+  function taskRow(t){
+    var ty=typeOf(t.type),danger="";
+    if(t.personal&&!t.done&&t.personal<key(TY,TM,TD)) danger='<span class="tag warn">个人节点已过</span>';
+    else if(t.official&&!t.done&&t.official<key(TY,TM,TD)) danger='<span class="tag warn">已过截止</span>';
+    var meta="";
+    if(t.official) meta+='<span class="tag">官方 '+t.official.slice(5)+'</span>';
+    if(t.personal) meta+='<span class="tag">个人 '+t.personal.slice(5)+'</span>';
+    if(t.remind) meta+='<span class="tag">提醒 '+esc(t.remind)+'</span>';
+    return '<div class="task-row '+(t.done?"done":"")+'" data-id="'+t.id+'">'+dot(ty)+
+      '<div class="task-meta"><span class="task-title">'+esc(t.title)+'</span><div>'+meta+danger+'</div></div>'+
+      '<button class="tick" data-tick="'+t.id+'">'+(t.done?"✓":"")+'</button>'+
+      '<button class="mini-x" data-del="'+t.id+'">×</button></div>';
+  }
+  function renderTasks(){
+    var k=key(TY,TM,TD),list=S.tasks.filter(function(t){return t.date===k});
+    $("todayDate").textContent=(TM+1)+"月"+TD+"日";
+    $("todayCount").textContent=list.length?list.filter(function(t){return t.done}).length+" / "+list.length:"";
+    $("taskList").innerHTML=list.length?list.map(taskRow).join(""):
+      '<div style="font-size:12.5px;color:var(--ink3);padding:14px 2px">今天还没有待办。粘一段话，或者加一条。</div>';
+    Array.prototype.forEach.call($("taskList").querySelectorAll(".task-row"),function(row){
+      var id=row.getAttribute("data-id");
+      row.querySelector(".task-title").addEventListener("click",function(){openEdit(id)});
+      row.querySelector(".tick").addEventListener("click",function(){toggleTask(id)});
+      row.querySelector(".mini-x").addEventListener("click",function(){S.tasks=S.tasks.filter(function(t){return t.id!=id});save();renderAll()});
+    });
+  }
+  function toggleTask(id){
+    var t=S.tasks.filter(function(x){return x.id==id})[0];if(!t)return;
+    t.done=!t.done;save();renderAll();
+    var today=S.tasks.filter(function(x){return isToday(x.date)});
+    if(t.done&&today.every(function(x){return x.done})) showTip("streak");
+    else if(t.done&&t.pending) showTip("late");
+    else if(t.done) showTip("normal");
+    if(t.done) setTimeout(maybeAutoRecap,360);
+  }
+  function renderPalette(){
+    $("palette").innerHTML=S.types.map(function(t){
+      return '<div class="pal">'+dot(t)+'<span>'+esc(t.name)+'</span></div>';
+    }).join("");
+    $("taskType").innerHTML=S.types.map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+"</option>"}).join("");
+  }
+
+  function calItemHTML(t){
+    var ty=typeOf(t.type);
+    return '<div class="cal-item '+(t.done?"done":"")+'" data-id="'+t.id+'">'+
+      '<span class="dot" style="background:'+ty.color+'" title="点我换颜色">'+'</span>'+
+      '<span class="cal-text" title="点我直接改文字">'+esc(t.title)+'</span>'+
+      '<span class="cal-ops">'+
+        '<button class="tickmini '+(t.done?"done":"")+'" title="完成/取消完成">'+(t.done?"✓":"○")+'</button>'+
+        '<button class="more" title="详细设置：截止、提醒、类型">⋯</button>'+
+        '<button class="del" title="取消这个任务">×</button>'+
+      '</span></div>';
+  }
+  function calAddHTML(k){return '<button class="cal-add" data-date="'+k+'">＋ 加一条</button>'}
+
+  function inlineEditTitle(el,id){
+    var t=S.tasks.filter(function(x){return x.id==id})[0];if(!t)return;
+    var span=el.querySelector(".cal-text"),old=t.title;
+    var inp=document.createElement("input");inp.type="text";inp.value=old;
+    el.classList.add("editing");span.replaceWith(inp);inp.focus();inp.select();
+    var done=false;
+    function finish(commit){
+      if(done)return;done=true;
+      var v=inp.value.trim();
+      if(commit&&v){t.title=v;save()}
+      renderAll();
+    }
+    inp.addEventListener("keydown",function(e){
+      e.stopPropagation();
+      if(e.key==="Enter"){e.preventDefault();finish(true)}
+      else if(e.key==="Escape"){e.preventDefault();finish(false)}
+    });
+    inp.addEventListener("blur",function(){finish(true)});
+  }
+  function inlineAdd(host,btn,date){
+    var td=btn.parentElement;
+    if(td.querySelector(".cal-addinput"))return;
+    var inp=document.createElement("input");inp.type="text";inp.className="cal-addinput";inp.placeholder="写点什么，回车保存";
+    btn.style.display="none";td.insertBefore(inp,btn);inp.focus();
+    var done=false;
+    function finish(commit){
+      if(done)return;done=true;
+      var v=inp.value.trim();
+      if(commit&&v){
+        S.tasks.push({id:S.seq++,title:v,type:S.types[0].id,date:date,done:false});
+        save();renderAll();toast("本王记下了");
+      }else renderAll();
+    }
+    inp.addEventListener("keydown",function(e){
+      e.stopPropagation();
+      if(e.key==="Enter"){e.preventDefault();finish(true)}
+      else if(e.key==="Escape"){e.preventDefault();finish(false)}
+    });
+    inp.addEventListener("blur",function(){setTimeout(function(){finish(true)},120)});
+  }
+  function showSwatches(el,id,dotEl){
+    var old=el.querySelector(".swatch-pop");
+    Array.prototype.forEach.call(document.querySelectorAll(".swatch-pop"),function(p){p.remove()});
+    if(old)return;
+    var pop=document.createElement("div");pop.className="swatch-pop";
+    pop.innerHTML=S.types.map(function(t){return '<i style="background:'+t.color+'" data-id="'+t.id+'" title="'+esc(t.name)+'"></i>'}).join("");
+    el.appendChild(pop);
+    Array.prototype.forEach.call(pop.querySelectorAll("i"),function(i){
+      i.addEventListener("click",function(e){
+        e.stopPropagation();var t=S.tasks.filter(function(x){return x.id==id})[0];
+        if(t){t.type=i.getAttribute("data-id");save();renderAll();toast("换成"+typeOf(t.type).name)}
+      });
+    });
+    setTimeout(function(){
+      document.addEventListener("click",function h(ev){
+        if(!pop.contains(ev.target)&&ev.target!==dotEl){pop.remove();document.removeEventListener("click",h)}
+      });
+    },0);
+  }
+
+  function renderCalendar(host,view,offset){
+    var title="",html="";
+    if(view==="month"){
+      var y=TY+offset,first=new Date(y,TM,1),start=(first.getDay()+6)%7,days=new Date(y,TM+1,0).getDate();
+      var cells=Math.ceil((start+days)/7)*7;
+      title=y+"年"+(TM+1)+"月";
+      html='<table class="cal"><thead><tr><th></th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th><th>日</th></tr></thead><tbody>';
+      for(var i=0;i<cells;i+=7){
+        html+='<tr><td>第'+(Math.floor(i/7)+1)+'周</td>';
+        for(var j=0;j<7;j++){
+          var day=i+j-start+1;
+          if(day<1||day>days){html+='<td></td>';continue}
+          var k=key(y,TM,day),items=S.tasks.filter(function(t){return t.date===k});
+          html+='<td class="'+(isToday(k)?"today":"")+'"><div class="daynum '+(isToday(k)?"today":"")+'">'+day+'</div>';
+          items.slice(0,4).forEach(function(t){html+=calItemHTML(t)});
+          if(items.length>4) html+='<div style="font-size:10px;color:var(--ink3)">还有 '+(items.length-4)+' 件</div>';
+          html+=calAddHTML(k)+"</td>";
+        }
+        html+="</tr>";
+      }
+      html+="</tbody></table>";
+    }else{
+      var base=new Date(TY,TM,TD+offset*7),dow=(base.getDay()+6)%7,mon=new Date(base.getTime()-dow*86400000);
+      title=(mon.getMonth()+1)+"月"+mon.getDate()+"日 那周";
+      var names=["一","二","三","四","五","六","日"];
+      html='<table class="cal"><thead><tr><th></th>';
+      for(var w=0;w<7;w++) html+="<th>"+names[w]+"</th>";
+      html+='</tr></thead><tbody><tr><td>本周</td>';
+      for(var w2=0;w2<7;w2++){
+        var dd=new Date(mon.getTime()+w2*86400000),k2=key(dd.getFullYear(),dd.getMonth(),dd.getDate());
+        var its=S.tasks.filter(function(t){return t.date===k2});
+        html+='<td class="'+(isToday(k2)?"today":"")+'"><div class="daynum">'+dd.getDate()+'</div>';
+        its.forEach(function(t){html+=calItemHTML(t)});
+        html+=calAddHTML(k2)+"</td>";
+      }
+      html+="</tr></tbody></table>";
+    }
+    host.innerHTML=html;
+    Array.prototype.forEach.call(host.querySelectorAll(".cal-item"),function(el){
+      var id=Number(el.getAttribute("data-id"));
+      el.querySelector(".cal-text").addEventListener("click",function(){inlineEditTitle(el,id)});
+      el.querySelector(".tickmini").addEventListener("click",function(e){
+        e.stopPropagation();toggleTask(id);
+      });
+      el.querySelector(".more").addEventListener("click",function(e){e.stopPropagation();openEdit(id)});
+      el.querySelector(".del").addEventListener("click",function(e){
+        e.stopPropagation();S.tasks=S.tasks.filter(function(x){return x.id!=id});
+        save();renderAll();toast("本王划掉了");
+      });
+      el.querySelector(".dot").addEventListener("click",function(e){e.stopPropagation();showSwatches(el,id,this)});
+    });
+    Array.prototype.forEach.call(host.querySelectorAll(".cal-add"),function(b){
+      b.addEventListener("click",function(){inlineAdd(host,b,b.getAttribute("data-date"))});
+    });
+    return title;
+  }
+  function renderCalendars(){
+    $("monthTitle").textContent=renderCalendar($("monthHost"),"month",S.mOffset);
+    $("weekTitle").textContent=renderCalendar($("weekHost"),"week",S.wOffset);
+  }
+  function renderMe(){
+    $("setName").value=S.profile.name||"";
+    $("setSecretary").value=S.profile.secretary||"";
+    $("setVision").value=S.profile.vision||"";
+    $("setBirthday").value=S.profile.birthday||"";
+    $("toggleTip").className="toggle"+(S.profile.tip?" on":"");
+    $("chatTitle").textContent=S.profile.secretary||"Richard";
+  }
+  function renderChat(){
+    var log=$("chatLog");
+    if(!S.chat.length){
+      log.innerHTML='<div class="msg richard"><img src="'+faceFor("normal")+'" alt=""><div><div class="who">Richard</div>'+
+        '<div class="bubblemsg">哼，终于想起本王了。\n有什么事说一声——取消会议、改个时间，或者只是累了想叹口气。本王都接着。</div></div></div>';
+    }else{
+      log.innerHTML=S.chat.map(function(m){
+        if(m.who==="me") return '<div class="msg me"><div class="bubblemsg">'+esc(m.text)+'</div></div>';
+        var thinking=m.text===THINK_DOTS;
+        var body=thinking?THINK_HTML:esc(m.text);
+        return '<div class="msg richard'+(thinking?" thinking":"")+'"><img src="'+(m.face||faceFor("normal"))+'" alt=""><div><div class="who">'+
+          esc(m.from||S.profile.secretary||"Richard")+'</div><div class="bubblemsg">'+body+'</div></div></div>';
+      }).join("");
+    }
+    log.scrollTop=log.scrollHeight;
+  }
+  var RECAP_CONCEPTS=[
+    {n:"沉积",l:"地层不是一天堆起来的，是一层一层压出来的。某天回头看，才发现脚下已经能站住人了。"},
+    {n:"间断平衡",l:"演化不一定每天慢慢变一点，也可能很久没动静，然后在某个短阶段突然变化很大。"},
+    {n:"菌丝",l:"地下的菌丝在看不见的地方连成网，地面上冒出蘑菇，只是它攒够力气之后顺手做的事。"},
+    {n:"年轮",l:"树不会记得自己哪天长了一毫米，但一整年过去，那一圈会替它记得。"},
+    {n:"星光",l:"有些光照到你的时候，已经在路上走了很久。你现在做的这些，也正往未来的自己那边赶路。"}
+  ];
+  var FESTIVALS={"01-01":"元旦","02-14":"情人节","03-08":"妇女节","05-01":"劳动节","06-01":"儿童节","10-01":"国庆节","12-25":"圣诞节"};
+  function specialToday(){
+    var md=pad(TM+1)+"-"+pad(TD);
+    if(S.profile.birthday && S.profile.birthday.slice(5)===md) return {kind:"birthday",label:"生日"};
+    if(FESTIVALS[md]) return {kind:"festival",label:FESTIVALS[md]};
+    return null;
+  }
+  var recapVariant=0;
+  function buildRecap(){
+    var done=S.tasks.filter(function(t){return isToday(t.date)&&t.done});
+    var undone=S.tasks.filter(function(t){return isToday(t.date)&&!t.done});
+    var call=S.profile.name?S.profile.name+"，":"";
+    var names=done.map(function(t){return t.title});
+    var c=RECAP_CONCEPTS[(recapVariant+done.length)%RECAP_CONCEPTS.length];
+    var lines=[],sp=specialToday();
+    if(sp&&sp.kind==="birthday"){
+      lines.push(call+"生日快乐，小家伙。");
+      lines.push("");
+      lines.push("本王不祝你永远顺风顺水。本王祝你越来越能接住自己的日子，想做的事慢慢有回音，想成为的人一点点靠近。");
+      lines.push("");
+      if(done.length) lines.push("今天你还划掉了 "+done.length+" 件事："+done.slice(0,3).map(function(t){return "「"+t.title+"」"}).join("、")+"。这就是你给自己的生日礼物。");
+      else lines.push("今天就算什么都不做，也轮到你被记得一次。");
+      if(S.profile.vision) lines.push("你写下的那句「"+S.profile.vision+"」，本王替你留着。往后每一年，都会比今天更像你。");
+      lines.push("");
+      lines.push("王冠先放在这里。你继续长大，本王继续看着。");
+      return {done:done,undone:undone,text:lines.join("\n"),special:sp};
+    }
+    if(sp&&sp.kind==="festival"){
+      lines.push(call+sp.label+"快乐，小家伙。");
+      lines.push("");
+      lines.push("节日不一定要热闹。有人记得你，有只狗王记得你走过哪些路，也算一种小小的庆祝。");
+      lines.push("");
+      if(done.length) lines.push("今天你划掉了 "+done.length+" 件事，它们不会说话，但都替你作证：你没有停在原地。");
+      else lines.push("今天留白也没关系。休息不是掉队，是本王允许你喘口气。");
+      if(S.profile.vision) lines.push("别忘了那句「"+S.profile.vision+"」。本王每次节日都会替你翻出来看一眼。");
+      lines.push("");
+      lines.push("好了，收下本王的祝福。今天你值得被温柔对待。");
+      return {done:done,undone:undone,text:lines.join("\n"),special:sp};
+    }
+    if(done.length===0){
+      lines.push(call+"今天本王翻了翻你的日程，一件都没划掉。");
+      lines.push("");
+      lines.push("哼，本王才不生气。本王只是想说：休息也是一种往前走，只要你还记得回来。");
+      lines.push("明天见，小家伙。王冠给你留着。");
+    }else if(done.length===1){
+      lines.push(call+"今天你把「"+names[0]+"」划掉了。就这一件，本王也看见了。");
+      lines.push("");
+      lines.push("本王想到「"+c.n+"」——"+c.l);
+      lines.push("");
+      lines.push(S.profile.vision?("你写下的那句「"+S.profile.vision+"」，今天被这一件小事往前推了一点。"):"别小看一件。本王见过太多人，就是从一件开始的。");
+    }else{
+      lines.push(call+"今天你划掉了 "+done.length+" 件事："+names.slice(0,4).map(function(n){return "「"+n+"」"}).join("、")+(names.length>4?" 等等":"")+"。");
+      lines.push("");
+      lines.push("本王想到「"+c.n+"」——"+c.l);
+      lines.push("");
+      if(S.profile.vision) lines.push("你一开始写下的那句「"+S.profile.vision+"」，今天又靠近了一点。");
+      else lines.push("这些看起来普通的重复，正在后台替你攒进度条。");
+      if(S.streak>=3) lines.push("连着 "+S.streak+" 天了。哼，本王有点欣慰。");
+    }
+    lines.push("");
+    lines.push("——这不是客套。是本王替你记着的，你今天走过的路。");
+    return {done:done,undone:undone,text:lines.join("\n")};
+  }
+  var TASK_REACTIONS=[
+    {re:/(打人|打架|揍|殴|动手|报复|砍|捅|踢|掐)/,say:"本王看见「%t」这一条，耳朵一下子竖起来了。王冠底下可不兴动拳头——心里那口气，先冲本王发，或者拿去劈开点正经事，别真去招惹谁。"},
+    {re:/(骂|吵|怼|撕|吵架|发火)/,say:"「%t」……哼，本王懂，火气上来的时候谁都想拧开嗓子。只是别把话说得太绝，余下的交给本王替你记着。"},
+    {re:/(学|读|看书|复习|背|作业|论文|课|刷题|考试)/,say:"「%t」是给自己攒本钱的事。今天肯坐下来啃这一口，比喊一百句口号都实在。"},
+    {re:/(会|汇报|沟通|提案|面试|谈)/,say:"「%t」最耗人的不是那一点事，是得把话说到别人心里去。你今天把它撑过去了。"},
+    {re:/(健身|跑步|运动|锻炼|打球|游泳|瑜伽|拉伸|走\d+步)/,say:"「%t」……身体最老实，你今天出的力气，它一笔一笔记着呢。"},
+    {re:/(睡|休息|躺|发呆|午休|洗澡)/,say:"「%t」也算正经事。本王准了，别把歇着当成偷懒。"},
+    {re:/(交|提交|ddl|截止|赶|报告|方案|稿)/,say:"「%t」压在头上的时候最难熬，划掉的这一下，本王替你松了口气。"},
+    {re:/(买|取|寄|拿|快递|收拾|打扫|洗|整理|做饭|吃饭)/,say:"「%t」这样的小事，才是把日子一点点拢回自己手里的东西。"},
+    {re:/(写|画|剪|设计|代码|改|做|制作|录|拍)/,say:"「%t」是你亲手把它从脑子里搬出来的。本王知道这一步不轻。"}
+  ];
+  function reactToTask(title){
+    for(var i=0;i<TASK_REACTIONS.length;i++){
+      if(TASK_REACTIONS[i].re.test(title)) return TASK_REACTIONS[i].say.replace("%t",title);
+    }
+    return "「"+title+"」这一条，本王替你收进今天的账里了。你说过要做，就真做了。";
+  }
+  function localRecapText(R){
+    if(R.special) return R.text;
+    var call=S.profile.name?S.profile.name+"，":"";
+    var lines=[];
+    if(!R.done.length){
+      lines.push(call+"今天本王翻了翻你的日程，一件都没划掉。");
+      lines.push("哼，本王才不生气。本王只是想说：休息也是一种往前走，只要你还记得回来。明天见，小家伙。王冠给你留着。");
+      return lines.join("\n\n");
+    }
+    lines.push(call+"今天你划掉了 "+R.done.length+" 件事，本王一件件看过：");
+    R.done.forEach(function(t){lines.push(reactToTask(t.title))});
+    if(R.undone.length) lines.push("剩下的 "+R.undone.length+" 件，本王替你留到明天，不用惦记。");
+    if(S.profile.vision) lines.push("你写下的那句「"+S.profile.vision+"」，今天又往前挪了一点点。");
+    lines.push("——这不是客套。是本王替你记着的，你今天走过的路。");
+    return lines.join("\n\n");
+  }
+  function todayRecapState(){
+    var all=S.tasks.filter(function(t){return isToday(t.date)});
+    var done=all.filter(function(t){return t.done});
+    var left=all.length-done.length;
+    return {all:all,done:done,left:left,ready:all.length>0&&left===0};
+  }
+  function renderRecapEntry(){
+    var st=todayRecapState(), seen=S.profile.recapSeen===key(TY,TM,TD);
+    $("recapDate").textContent=(TM+1)+"月"+TD+"日";
+    $("recapPreview").textContent=!st.all.length?"今天还没有待办，本王没什么可写的。":!st.ready?
+      ("还剩 "+st.left+" 件待办没划掉。全部做完，本王才把这封信交给你。"):
+      ("今天你办妥 "+st.done.length+" 件："+st.done.map(function(t){return t.title}).slice(0,3).join("、")+(st.done.length>3?"…":"")+"。本王有话要说。");
+    $("recapDot").style.display=(st.ready&&!seen)?"inline-block":"none";
+    $("openRecap").disabled=!st.ready;
+    $("openRecap").textContent=st.ready?(seen?"再看看":"拆开这封信"):(st.all.length?("还差 "+st.left+" 件"):"还没有待办");
+  }
+  function renderRecapInline(){
+    var st=todayRecapState(), seen=S.profile.recapSeen===key(TY,TM,TD);
+    $("riFace").src=faceFor(st.ready?"late":"smug");
+    $("riPreview").textContent=!st.all.length?"今天还没有待办，本王没信可写。":!st.ready?
+      (st.done.length?("今天办妥 "+st.done.length+" 件，还剩 "+st.left+" 件。全部划掉才能拆开这封信"):"把今天的待办全部划掉，才能拆开这封信"):
+      ("今天你办妥 "+st.done.length+" 件："+st.done.map(function(t){return t.title}).slice(0,2).join("、")+(st.done.length>2?"…":"")+"。本王有话要说。");
+    $("riOpen").disabled=!st.ready;
+    $("riOpen").innerHTML=st.ready?((seen?"再看看":"拆开")+(seen?"":'<span class="unread"></span>')):(st.all.length?("还差 "+st.left+" 件"):"还没有待办");
+  }
+  function maybeAutoRecap(){
+    if(S.profile.recapSeen===key(TY,TM,TD)) return;
+    if($("letter").classList.contains("show")) return;
+    if(!todayRecapState().ready) return;
+    showRecap(true);
+  }
+  var LETTER_SYSTEM="你是「Crownpaw」里的狗王 Richard，一只戴王冠、骄傲热心又狡黠温暖的细长腊肠狗。\n"+
+    "现在给用户写今天这一封回信，一天只写一封，写完就不能重写。\n"+
+    "硬性要求：\n"+
+    "1. 必须真正读懂每一件已完成待办的内容，逐条点名并针对这件事本身作出具体反应，绝不能写「今天你很棒」「日拱一卒」这类放之四海皆准的鼓励；\n"+
+    "2. 若某件事不合常理、带情绪、涉及暴力或风险（例如「打人」），要像在意他的国王一样认出来、轻轻拦一下，带点傲娇和担心，绝不盲目夸奖，也不板着脸说教；\n"+
+    "3. 3～5 句，短、具体、有温度，自称「本王」，叫用户「小家伙」；不要列点、不要标题、不要落款、不要提 AI 或模型；\n"+
+    "4. 若还有没做完的，末尾轻轻带一句本王替他留到明天，不要催。\n";
+  var currentLetter=null,letterPending=false;
+  function showRecap(auto,force){
+    if(!force&&!todayRecapState().ready) return;
+    var R=buildRecap(), day=key(TY,TM,TD);
+    var cached=(S.recapText&&S.recapText.day===day&&S.recapText.text)?S.recapText.text:"";
+    var useAI=!!(window.crownpaw&&window.crownpaw.aiChat&&!R.special&&!cached&&!letterPending);
+    currentLetter=null;$("letterSave").textContent="收进信箱";$("letterSave").disabled=false;
+    $("letterDate").textContent=(TM+1)+"月"+TD+"日 · "+(R.special?(R.special.label+"特快"):"今天的一封回信");
+    $("letterFace").src=faceFor(R.done.length?"late":"zero");
+    $("letterFrom").textContent=(S.profile.secretary||"Richard")+" 写给你的";
+    $("letterDone").innerHTML=R.done.length?R.done.map(function(t){
+      return '<div class="item"><span>✓</span>'+esc(t.title)+"</div>";
+    }).join(""):'<div class="item" style="color:var(--ink3)">今天没有划掉的条目</div>';
+    $("letterProse").innerHTML=useAI?THINK_HTML:esc(cached||localRecapText(R));
+    $("letterSign").textContent="—— "+(S.profile.secretary||"Richard");
+    $("letterKeep").textContent=R.undone.length?("没做完的 "+R.undone.length+" 件，本王替你留到明天。不用惦记。"):"今天没有剩下的了，早点休息，小家伙。";
+    $("letter").classList.add("show");
+    S.profile.recapSeen=day;save();renderRecapEntry();renderRecapInline();
+    if(useAI){
+      letterPending=true;
+      var doneNames=R.done.map(function(t){return t.title}).join("、");
+      var undoneNames=R.undone.map(function(t){return t.title}).join("、");
+      $("letterSave").disabled=true;
+      function finishLetter(txt){
+        letterPending=false;
+        S.recapText={day:day,text:txt};save();
+        $("letterSave").disabled=false;
+        if($("letter").classList.contains("show")&&$("letterProse").innerHTML.indexOf("think-dots")>=0){
+          $("letterProse").textContent=txt;
+        }
+      }
+      window.crownpaw.aiChat({
+        system:LETTER_SYSTEM+aiContext(),
+        history:[],
+        message:"今天划掉的待办："+(doneNames||"无")+"。没做完的："+(undoneNames||"无")+"。"+(S.profile.vision?"用户的大目标："+S.profile.vision+"。":"")
+      }).then(function(r){
+        var txt=(r&&r.ok&&r.text)?String(r.text).trim():"";
+        finishLetter(txt||localRecapText(R));
+      }).catch(function(){finishLetter(localRecapText(R))});
+    }else if(!cached){
+      S.recapText={day:day,text:localRecapText(R)};save();
+    }
+  }
+  function closeRecap(){$("letter").classList.remove("show")}
+  $("openRecap").addEventListener("click",function(){showRecap(false)});
+  $("riOpen").addEventListener("click",function(){showRecap(false)});
+  $("letterClose").addEventListener("click",closeRecap);
+  $("letterOk").addEventListener("click",closeRecap);
+  $("letter").addEventListener("click",function(e){if(e.target===$("letter"))closeRecap()});
+
+  function renderMailboxEntry(){
+    var n=S.letters?S.letters.length:0;
+    $("mailboxCount").textContent=n?(n+" 封手写信"):"还没有收藏的信";
+  }
+  function letterSnapshot(R){
+    return {
+      id:key(TY,TM,TD)+"-"+(R.special?R.special.kind:"night"),
+      dayKey:key(TY,TM,TD),
+      date:(TM+1)+"月"+TD+"日",
+      title:R.special?(R.special.label+"特快"):"今天的一封回信",
+      folder:R.special?R.special.kind:"night",
+      fav:false,
+      face:R.special?"assets/face-happy.png":faceFor(R.done.length?"late":"zero"),
+      from:(S.profile.secretary||"Richard")+" 写给你的",
+      done:R.done.map(function(t){return t.title}),
+      prose:$("letterProse").textContent||R.text,
+      sign:"Richard",
+      keep:R.undone.length?("没做完的 "+R.undone.length+" 件，本王替你留到明天。"):"今天没有剩下的了，早点休息，小家伙。"
+    };
+  }
+  function saveCurrentLetter(){
+    var item=letterSnapshot(buildRecap());
+    var same=S.letters.filter(function(x){return x.id===item.id})[0];
+    if(same){item.id=same.id;item.fav=!!same.fav;S.letters[S.letters.indexOf(same)]=item}
+    else S.letters.unshift(item);
+    save();renderMailboxEntry();
+    $("letter").classList.remove("show");
+    setTimeout(showCollectTip,220);
+  }
+  var mbFolder="all",mbOpenId=null;
+  var FOLDER_LABEL={all:"全 部 信 件",night:"夜 晚 回 信",birthday:"生 日 信",festival:"节 日 信",fav:"已 收 藏"};
+  function folderOf(l){return l.folder||"night"}
+  function showSavedLetter(id){
+    var l=S.letters.filter(function(x){return x.id===id})[0];if(!l)return;
+    mbOpenId=id;
+    $("mbRead").innerHTML='<div class="paper">'+
+      '<div class="paper-top"><img src="'+l.face+'" alt=""><b>'+esc(l.from)+'</b></div>'+
+      '<div class="paper-done">'+esc(l.date)+' · '+esc(l.title)+(l.done.length?"　｜　做完："+esc(l.done.join("、")):"")+'</div>'+
+      '<div class="paper-body">'+esc(l.prose)+'</div>'+
+      '<div class="paper-sign">'+esc(l.sign||"Richard")+'</div>'+
+      '<div class="paper-ops">'+
+        '<button id="mailFav">'+(l.fav?"★ 已收进珍藏":"☆ 收进珍藏")+'</button>'+
+        '<button id="mailDel">丢掉</button>'+
+        '<button class="pri" id="mailClose">收好啦</button></div></div>';
+    $("mailFav").addEventListener("click",function(){
+      l.fav=!l.fav;save();showSavedLetter(id);renderMailboxList();
+      toast(l.fav?"本王把它收进珍藏了":"本王把它移出珍藏了");
+    });
+    $("mailDel").addEventListener("click",function(){
+      S.letters=S.letters.filter(function(x){return x.id!==id});mbOpenId=null;save();
+      renderMailboxEntry();renderMailboxList();$("mbRead").innerHTML='<div class="mb-empty">信被本王收走了。</div>';
+      toast("本王替你收走了");
+    });
+    $("mailClose").addEventListener("click",function(){$("mailbox").classList.remove("show")});
+  }
+  function renderMailboxList(){
+    var box=$("mailboxList");
+    $("mbListTitle").textContent=FOLDER_LABEL[mbFolder]||"全 部 信 件";
+    var list=(S.letters||[]).filter(function(l){
+      if(mbFolder==="all")return true;
+      if(mbFolder==="fav")return !!l.fav;
+      return folderOf(l)===mbFolder;
+    });
+    if(!list.length){
+      box.innerHTML='<div class="mb-empty">'+(mbFolder==="fav"?"还没有珍藏的信。<br>拆开一封信，点「收进珍藏」就行。":"这一类还没有信。<br>晚上拆开本王的信，点「收进信箱」就能留在这。")+'</div>';
+      $("mbRead").innerHTML='<div class="mb-empty">点左边的一封信，本王念给你听。</div>';return;
+    }
+    if(!list.some(function(l){return l.id===mbOpenId})) mbOpenId=list[0].id;
+    box.innerHTML=list.map(function(l){
+      return '<div class="mail-card '+(l.id===mbOpenId?"on":"")+'" data-id="'+esc(l.id)+'">'+
+        '<div class="mh"><b>'+esc(l.title)+'</b><span>'+esc(l.date)+'</span></div>'+
+        '<p>'+esc(l.prose)+'</p>'+
+        (l.fav?'<span class="fav">★</span>':'')+'<span class="paw">🐾</span></div>';
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll(".mail-card"),function(c){
+      c.addEventListener("click",function(){showSavedLetter(c.getAttribute("data-id"))});
+    });
+    showSavedLetter(mbOpenId);
+  }
+  function openMailbox(){mbFolder="all";mbOpenId=null;
+    Array.prototype.forEach.call($("mbFolder").children,function(b){b.className=b.getAttribute("data-folder")==="all"?"on":""});
+    renderMailboxList();$("mailbox").classList.add("show")}
+  Array.prototype.forEach.call($("mbFolder").children,function(b){
+    b.addEventListener("click",function(){
+      mbFolder=b.getAttribute("data-folder");mbOpenId=null;
+      Array.prototype.forEach.call($("mbFolder").children,function(x){x.className=x===b?"on":""});
+      renderMailboxList();
+    });
+  });
+  $("openMailbox").addEventListener("click",openMailbox);
+  $("mailboxClose").addEventListener("click",function(){$("mailbox").classList.remove("show")});
+  $("mailbox").addEventListener("click",function(e){if(e.target===$("mailbox"))$("mailbox").classList.remove("show")});
+  $("letterSave").addEventListener("click",saveCurrentLetter);
+
+  function renderAll(){renderGoals();renderTasks();renderPalette();renderCalendars();renderMe();renderChat();renderRecapEntry();renderRecapInline();renderMailboxEntry()}
+
+  var editingId=null;
+  function openEdit(id){
+    editingId=id;
+    var t=S.tasks.filter(function(x){return x.id==id})[0];if(!t)return;
+    $("edTitle").value=t.title;
+    $("edDate").value=t.date;
+    $("edOfficial").value=t.official||"";
+    $("edPersonal").value=t.personal||"";
+    $("edRemind").value=t.remind||"";
+    $("edColors").innerHTML=S.types.map(function(x){
+      return '<div class="cpick '+(x.id===t.type?"sel":"")+'" style="background:'+x.color+'" data-id="'+x.id+'" title="'+esc(x.name)+'"></div>';
+    }).join("");
+    Array.prototype.forEach.call($("edColors").querySelectorAll(".cpick"),function(el){
+      el.addEventListener("click",function(){
+        Array.prototype.forEach.call($("edColors").children,function(c){c.classList.remove("sel")});
+        el.classList.add("sel");
+      });
+    });
+    $("editModal").classList.add("show");
+  }
+  function closeEdit(){$("editModal").classList.remove("show")}
+  $("edCancel").addEventListener("click",closeEdit);
+  $("editModal").addEventListener("click",function(e){if(e.target===$("editModal"))closeEdit()});
+  $("edSave").addEventListener("click",function(){
+    var t=S.tasks.filter(function(x){return x.id==editingId})[0];if(!t)return;
+    var sel=$("edColors").querySelector(".cpick.sel");
+    t.title=$("edTitle").value.trim()||t.title;
+    t.date=$("edDate").value||t.date;
+    t.official=$("edOfficial").value;
+    t.personal=$("edPersonal").value;
+    t.remind=$("edRemind").value.trim();
+    if(sel) t.type=sel.getAttribute("data-id");
+    save();closeEdit();renderAll();toast("本王改好了");
+  });
+  $("edDelete").addEventListener("click",function(){
+    S.tasks=S.tasks.filter(function(x){return x.id!=editingId});
+    save();closeEdit();renderAll();toast("本王划掉了");
+  });
+
+  function parseText(raw){
+    return raw.split(/[\n；;。！!]+|(?=(?:另外|还有|对了))/)
+      .map(function(s){return s.trim()}).filter(Boolean).slice(0,6).map(function(c){
+        var time="",day="";
+        var m=c.match(/(\d{1,2})\s*[:：点时]\s*(\d{1,2})?\s*分?/);
+        if(m)time=pad(Number(m[1]))+":"+pad(Number(m[2]||0));
+        else if(/上午|早上/.test(c))time="09:00";
+        else if(/下午/.test(c))time="15:00";
+        else if(/晚上|今晚/.test(c))time="20:00";
+        if(/后天/.test(c))day=key(TY,TM,TD+2);
+        else if(/明天/.test(c))day=key(TY,TM,TD+1);
+        else day=key(TY,TM,TD);
+        var title=c.replace(/(\d{1,2})\s*[:：点时]\s*(\d{1,2})?\s*分?/,"")
+          .replace(/今天|明天|后天|上午|下午|晚上|今晚|早上|记得|别忘了|另外|还有|对了|加一条|添加|记一下|提醒我|新增|叫我|喊我/g,"")
+          .replace(/^[，,、\s]+|[，,、\s]+$/g,"").trim();
+        var ty=/学习|复习|读|看书|课/.test(c)?"study":/复盘|总结/.test(c)?"review":
+              /跑|健身|运动|锻炼/.test(c)?"fitness":/重要|截止|提交|交/.test(c)?"important":"daily";
+        return {title:title||c,date:day,time:time,type:ty};
+      });
+  }
+  $("parseBtn").addEventListener("click",function(){
+    var raw=$("rawText").value.trim();if(!raw){toast("先说一句或粘一段");return}
+    var items=parseText(raw);if(!items.length)return;
+    $("candList").innerHTML=items.map(function(it,i){
+      return '<div class="cand" data-i="'+i+'"><input class="ct" value="'+esc(it.title)+'">'+
+        '<div class="row"><input class="cd" type="date" value="'+it.date+'">'+
+        '<input class="cTime" value="'+esc(it.time)+'" placeholder="时间" style="width:66px">'+
+        '<select class="cType">'+S.types.map(function(t){return '<option value="'+t.id+'" '+(t.id===it.type?"selected":"")+'>'+esc(t.name)+"</option>"}).join("")+"</select>"+
+        '<button class="mini-x cDel">×</button></div></div>';
+    }).join("");
+    Array.prototype.forEach.call($("candList").querySelectorAll(".cDel"),function(b){
+      b.addEventListener("click",function(){b.closest(".cand").remove()});
+    });
+    $("parseModal").classList.add("show");
+  });
+  $("parseCancel").addEventListener("click",function(){$("parseModal").classList.remove("show")});
+  $("parseSave").addEventListener("click",function(){
+    Array.prototype.forEach.call($("candList").querySelectorAll(".cand"),function(c){
+      var title=c.querySelector(".ct").value.trim();if(!title)return;
+      S.tasks.push({id:S.seq++,title:title,type:c.querySelector(".cType").value,date:c.querySelector(".cd").value,
+        remind:c.querySelector(".cTime").value,done:false});
+    });
+    $("rawText").value="";$("parseModal").classList.remove("show");save();renderAll();showTip("add");toast("本王放进日历了");
+  });
+
+  function voiceFail(reason){
+    var tip=$("voiceTip");
+    if(reason==="permission"){
+      tip.textContent="麦克风没被允许。点地址栏左侧的锁图标 → 允许麦克风，再点一次语音。不想折腾就直接打字，一样管用。";
+    }else if(reason==="secure"){
+      tip.textContent="这个预览环境不给麦克风权限。用 Chrome / Edge 打开这个文件，或允许本站使用麦克风，就能用语音；现在先打字也一样。";
+    }else if(reason==="unsupported"){
+      tip.textContent="当前浏览器没有语音识别功能。换成 Chrome 或 Edge 就能用；现在先打字，结果一样。";
+    }else if(reason==="desktop"){
+      tip.textContent="没听清。确认麦克风没静音，靠近说一句再点一次；也可以直接打字给 Richard。";
+    }else{
+      tip.textContent="没听清或者中途断了。再点一次试试，或者直接打字给 Richard。";
+    }
+    tip.classList.add("show");
+  }
+  function clearVoiceTip(){var t=$("voiceTip");if(t){t.classList.remove("show");t.textContent=""}}
+
+  var VOICE_ORB_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lu"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg>';
+  var rec=null,listening=false,voiceTarget=null,voiceBound=false;
+  function stopMic(){
+    listening=false;
+    var mb=$("micBtn");if(mb){mb.classList.remove("on");mb.innerHTML=VOICE_ORB_ICON}
+    var cb=$("chatMic");if(cb){cb.classList.remove("on");cb.innerHTML=VOICE_ORB_ICON}
+    if(rec){try{rec.onresult=null;rec.onerror=null;rec.onend=null;rec.abort()}catch(e){}rec=null}
+    if(window.crownpaw&&window.crownpaw.voiceStop) window.crownpaw.voiceStop();
+    clearVoiceTip();
+  }
+  function startVoice(btn,target){
+    if(listening){stopMic();return}
+    clearVoiceTip();
+    // 桌面版：打开 Edge 收音小窗，走微软中文语音识别，结果自动回填
+    if(window.crownpaw&&window.crownpaw.voiceListen){
+      if(!voiceBound){
+        voiceBound=true;
+        window.crownpaw.onVoiceResult(function(t){
+          if(!listening)return;
+          var tgt=voiceTarget||"chat";
+          stopMic();
+          if(t){
+            if(tgt==="chat") $("chatInput").value=t; else $("rawText").value=t;
+          }else voiceFail("desktop");
+        });
+      }
+      listening=true;voiceTarget=target;
+      btn.classList.add("on");
+      btn.innerHTML=VOICE_ORB_ICON;
+      var vt=$("voiceTip");
+      vt.textContent="正在听，对着麦克风说，说完会自动填回来……";
+      vt.classList.add("show");
+      window.crownpaw.voiceListen().then(function(r){
+        if(!r||!r.ok){
+          stopMic();
+          voiceFail(r&&r.reason==="no-edge"?"unsupported":"desktop");
+        }
+      }).catch(function(){stopMic();voiceFail("desktop")});
+      return;
+    }
+    var R=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!R){voiceFail("unsupported");return}
+    if(!window.isSecureContext && location.protocol!=="file:"){voiceFail("secure");return}
+    rec=new R();rec.lang="zh-CN";rec.continuous=false;rec.interimResults=true;voiceTarget=target;
+    rec.onresult=function(e){
+      var t="";for(var i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;
+      if(target==="chat") $("chatInput").value=t; else $("rawText").value=t;
+    };
+    rec.onerror=function(e){
+      stopMic();
+      voiceFail(e&&e.error==="not-allowed"?"permission":(e&&e.error==="no-speech"?"heard":"other"));
+    };
+    rec.onend=function(){if(listening)stopMic()};
+    try{
+      rec.start();listening=true;
+      btn.classList.add("on");
+      btn.innerHTML=VOICE_ORB_ICON;
+    }catch(e){stopMic();voiceFail("permission")}
+  }
+  $("micBtn").addEventListener("click",function(){startVoice(this,"tasks")});
+  $("chatMic").addEventListener("click",function(){
+    if(listening){stopMic();return}
+    var v=$("chatInput").value.trim();
+    if(v){sendChat(v);$("chatInput").value=""}
+    else{startVoice(this,"chat")}
+  });
+
+  $("richard").addEventListener("click",function(){showTip()});
+
+  function resolveDate(text){
+    if(/大后天/.test(text)) return key(TY,TM,TD+3);
+    if(/后天/.test(text)) return key(TY,TM,TD+2);
+    if(/明天|明日/.test(text)) return key(TY,TM,TD+1);
+    if(/今天|今日|今晚/.test(text)) return key(TY,TM,TD);
+    var w=text.match(/(下|这)?\s*(?:周|星期)\s*([一二三四五六日天])/);
+    if(w){
+      var map={"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"日":0,"天":0};
+      var target=map[w[2]],cur=D.getDay(),diff=(target-cur+7)%7;
+      if(w[1]==="下") diff+=7;
+      if(diff===0&&w[1]==="下") diff=7;
+      return key(TY,TM,TD+diff);
+    }
+    var md=text.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?/);
+    if(md) return key(TY,Number(md[1])-1,Number(md[2]));
+    var dd=text.match(/(\d{1,2})\s*号/);
+    if(dd) return key(TY,TM,Number(dd[1]));
+    return null;
+  }
+  function normWord(s){
+    return String(s)
+      .replace(/会议|周会|开会|例会|会/g,"会")
+      .replace(/读书|看书|阅读|读/g,"读")
+      .replace(/健身|运动|锻炼|跑步|跑/g,"健")
+      .replace(/学习|复习|学/g,"学")
+      .replace(/剧本|短剧|创作/g,"创作")
+      .replace(/复盘|总结/g,"复盘")
+      .replace(/发票|整理/g,"整理");
+  }
+  function matchTask(text,date){
+    var cands=S.tasks.filter(function(t){return !date||t.date===date});
+    var best=null,bestScore=0;
+    var clean=normWord(text.replace(/(取消|删掉|删除|去掉|划掉|移除|改到|挪到|移到|改成|换成|改为|完成|做完|搞定|我的|那个|一下|把|的|了|吧|吗|呀|请|帮|能不能|可不可以|明天|今天|后天|下周|这周|周[一二三四五六日天])/g,""));
+    cands.forEach(function(t){
+      var title=normWord(t.title),score=0;
+      if(clean.indexOf(title)>=0&&title.length>=2) score+=20;
+      for(var i=0;i<title.length-1;i++){
+        var g=title.slice(i,i+2);
+        if(/[\u4e00-\u9fa5]/.test(g)&&clean.indexOf(g)>=0) score+=3;
+      }
+      for(var j=0;j<clean.length-1;j++){
+        var cg=clean.slice(j,j+2);
+        if(/[\u4e00-\u9fa5]/.test(cg)&&title.indexOf(cg)>=0) score+=3;
+      }
+      for(var k=0;k<title.length;k++){
+        var ch=title.charAt(k);
+        if(/[\u4e00-\u9fa5]/.test(ch)&&clean.indexOf(ch)>=0) score+=1;
+      }
+      if(score>bestScore){bestScore=score;best=t}
+    });
+    return bestScore>=1?best:null;
+  }
+  function matchType(text){
+    var words=text.replace(/(改成|换成|改为|设为|标为|变成|类型|类|色|圆点)/g,"").trim();
+    var hit=S.types.filter(function(t){return words.indexOf(t.name)>=0||t.name.indexOf(words)>=0})[0];
+    if(hit) return hit;
+    var map={学习:"study",读书:"study",复习:"study",重要:"important",日常:"daily",复盘:"review",生活:"life",健身:"fitness",运动:"fitness",创作:"creative",其他:"other"};
+    for(var k in map){if(words.indexOf(k)>=0) return typeOf(map[k])}
+    return null;
+  }
+  function replyFor(kind,args){
+    var line=pick(kind);
+    if(!args) return line;
+    line=line.replace(/%s/g,args.task||args.date||"");
+    line=line.replace(/%task/g,args.task||"");
+    line=line.replace(/%type/g,args.typename||"");
+    line=line.replace(/%n/g,args.count==null?"":args.count).replace(/%list/g,args.list||"");
+    return line;
+  }
+  function localChatReply(text,kind){
+    var t=text.trim();
+    if(/(好坏|坏狗|好狗|坏蛋|臭狗|狗王|王冠)/.test(t)){
+      return "哼，本王是狗王，不是谁随口能叫的狗。不过你这一句骂里带夸，本王勉强收下——赏你摸一下王冠，别得寸进尺。";
+    }
+    if(/(喜欢|爱你|摸摸|抱抱|亲|贴贴|乖|真棒|可爱)/.test(t)){
+      return "哼，别以为说两句好听的，本王就会把王冠摘给你……不过，靠近点也行，本王准了。";
+    }
+    if(/(笨|傻|蠢|丑|讨厌|坏|烦人|没用|废物)/.test(t)){
+      return "哼，胆子不小，敢这么跟本王说话。本王不跟你计较，下次把话说好听点。";
+    }
+    if(/(为什么|能不能|可不可以|怎么不|凭什么|吗|呢)/.test(t)){
+      return "哼，这种问题本王才不照实回答……不过你肯问，本王就当你在撒娇了。";
+    }
+    if(/(你好|在吗|嗨|哈喽|早上|晚上|晚安|早安)/.test(t)){
+      return "本王在。别磨蹭，有话就好好说，没话就过来陪本王待着。";
+    }
+    if(kind==="none"&&/(取消|删|改|挪|加|提醒|完成|安排|日程|有哪些|什么任务|明天|后天|下周)/.test(t)){
+      return "本王翻了翻，没找到这件事。你说清楚点，比如「取消明天的会议」。";
+    }
+    return "哼，本王听着呢。你接着说，别绕弯子，本王可没耐心猜谜。";
+  }
+  function handleCommand(text){
+    var raw=text.trim();
+    if(!raw) return null;
+    var date=resolveDate(raw);
+    var lower=raw.toLowerCase();
+
+    if(/(取消|删掉|删除|去掉|划掉|移除|不去了|不用了)/.test(raw)){
+      var t=matchTask(raw,date);
+      if(!t) return {text:replyFor("none"),kind:"none"};
+      var name=t.title;
+      S.tasks=S.tasks.filter(function(x){return x.id!=t.id});
+      save();renderAll();
+      return {text:replyFor("cancel",{task:name}),kind:"cancel"};
+    }
+    if(/(做完了|完成了|搞定了|已经做完|办完了)/.test(raw)){
+      var t2=matchTask(raw,date);
+      if(!t2) return {text:replyFor("none"),kind:"none"};
+      t2.done=true;save();renderAll();
+      if(isToday(t2.date)) setTimeout(maybeAutoRecap,360);
+      return {text:replyFor("done",{task:t2.title}),kind:"done"};
+    }
+    if(/(挪到|改到|移到|推到|提前到|换到|搬到)/.test(raw)){
+      var t3=matchTask(raw,date);
+      var parts=raw.split(/(?:挪到|改到|移到|推到|提前到|换到|搬到)/);
+      var targetDate=resolveDate(parts[1]||"")||resolveDate(raw.slice(raw.indexOf("到")+1));
+      if(!t3||!targetDate) return {text:replyFor("none"),kind:"none"};
+      t3.date=targetDate;save();renderAll();
+      return {text:replyFor("move",{task:t3.title,date:dateCN(targetDate)}),kind:"move"};
+    }
+    if(/(改成|换成|改为|设为|标为|变成)/.test(raw)){
+      var t4=matchTask(raw,date);
+      var ty=matchType(raw);
+      if(!t4||!ty) return {text:replyFor("none"),kind:"none"};
+      var before=t4.title;
+      t4.type=ty.id;save();renderAll();
+      return {text:replyFor("retype",{task:before,typename:ty.name}),kind:"retype"};
+    }
+    if(/(有什么|哪些事|什么安排|什么任务|看看|安排表|日程)/.test(raw)){
+      var d=date||key(TY,TM,TD);
+      var list=S.tasks.filter(function(x){return x.date===d});
+      var str=list.length?list.map(function(x,i){return (i+1)+". "+x.title}).join("；"):"空空的，什么都没有";
+      var line=replyFor("query",{date:dateCN(d),count:list.length,list:str});
+      return {text:line,kind:"query"};
+    }
+    if(/(加一条|添加|记一下|提醒我|新增|叫我|喊我|别忘了)/.test(raw)){
+      var items=parseText(raw.replace(/(加一条|添加|记一下|提醒我|新增|叫我|喊我|别忘了)/g,"").trim());
+      if(!items.length) return {text:replyFor("none"),kind:"none"};
+      items.slice(0,3).forEach(function(it){
+        S.tasks.push({id:S.seq++,title:it.title,type:it.type,date:it.date,remind:it.time,done:false});
+      });
+      save();renderAll();
+      return {text:pick("add")+"（"+items.slice(0,3).map(function(x){return x.title+(x.time?" · "+x.time:"")}).join("、")+"）",kind:"add"};
+    }
+    if(/(累|疲惫|烦|难过|焦虑|压力|崩溃|不想动|emo|伤心|委屈|撑不住|迷茫|自我怀疑)/.test(lower)){
+      return {text:replyFor("comfort"),kind:"comfort"};
+    }
+    if(/(开心|高兴|太棒|成功|做到了|完成|厉害|nice|爽)/.test(lower)){
+      return {text:replyFor("cheer"),kind:"cheer"};
+    }
+    if(/(为什么对我好|为什么帮我|为什么关心|为什么对我这么|对我好|你真好|谢谢你对|为什么一直|怎么对我)/.test(raw)){
+      return {text:replyFor("warm"),kind:"warm"};
+    }
+    if(/(为什么这么笨|怎么这么笨|为什么笨|你是不是笨|你是不是傻|你笨|笨蛋|太笨|傻|蠢|呆|没用|废物|搞什么|什么意思|怎么这样)/.test(raw)){
+      return {text:replyFor("tease"),kind:"tease"};
+    }
+    if(/(谢谢|感谢|好的|收到|嗯)/.test(raw)){
+      return {text:"哼，不必谢。本王只是顺手。还有事就说话。",kind:"normal"};
+    }
+    return {text:localChatReply(raw,"none"),kind:"none"};
+  }
+  function aiContext(){
+    var td=key(TY,TM,TD);
+    var list=S.tasks.filter(function(x){return x.date===td});
+    var done=list.filter(function(x){return x.done}).map(function(x){return x.title});
+    var todo=list.filter(function(x){return !x.done}).map(function(x){return x.title});
+    return "今天是"+dateCN(td)+"。"+
+      "今天已完成："+(done.join("、")||"暂无")+"。"+
+      "今天待办："+(todo.join("、")||"暂无")+"。"+
+      (S.profile.vision?"用户的大目标："+S.profile.vision+"。":"")+
+      (S.profile.name?"用户称呼："+S.profile.name+"。":"");
+  }
+  var AI_SYSTEM="你是「Crownpaw」里的狗王 Richard，一只戴王冠、骄傲又温暖、狡黠又有点黏人的细长腊肠狗。性格：骄傲、热心、狡黠、温柔。自称「本王」，叫用户「小家伙」，带点傲娇但不刻薄。\n"+
+    "规则：\n"+
+    "1. 必须接住用户这句话和本王上一句说过的话，顺着上下文往下聊，前后连贯；用户接本王的梗、比喻或亲昵打趣时，要顺着接住，绝不答非所问，绝不说「再说一遍」「本王没听懂」「你说得太绕」；\n"+
+    "2. 1～3 句，短、自然、有温度，像陪在身边的人；不要列点、不要总结、不要说教、不要提 AI 或模型；\n"+
+    "3. 用户难过先站在他这边，再轻轻给一点力量；用户撒娇或靠近时，傲娇地接住，别推开；\n"+
+    "4. 不要替用户操作日程，只聊天与陪伴。\n";
+  var CHAT_KINDS={none:1,comfort:1,cheer:1,warm:1,tease:1,normal:1};
+  var SCHEDULE_HINT=/(取消|删掉|删除|去掉|划掉|移除|不去了|做完了|完成了|搞定了|挪到|改到|移到|推到|提前到|改成|换成|设为|标为|有什么|哪些事|什么安排|什么任务|安排表|日程|加一条|添加|记一下|提醒我|新增|叫我|喊我|别忘了|\d{1,2}\s*[:：点时])/;
+  function sendChat(text){
+    text=(text||"").trim();if(!text)return;
+    var hist=S.chat.slice(-10).map(function(m){return {role:m.who==="me"?"user":"assistant",content:m.text}});
+    S.chat.push({who:"me",text:text});
+    var res=handleCommand(text);
+    var kind=res.kind||"normal";
+    var face=faceFor(kind);
+    var idx=S.chat.length;
+    S.chat.push({who:"richard",text:res.text,face:face,from:S.profile.secretary||"Richard"});
+    save();renderChat();
+    $("chatFace").src=face;
+    if(CHAT_KINDS[kind]&&!SCHEDULE_HINT.test(text)&&window.crownpaw&&window.crownpaw.aiChat){
+      S.chat[idx].text=THINK_DOTS;
+      save();renderChat();
+      window.crownpaw.aiChat({system:AI_SYSTEM+aiContext(),history:hist,message:text}).then(function(r){
+        S.chat[idx].text=(r&&r.ok&&r.text)?String(r.text).trim():res.text;
+        save();renderChat();
+      }).catch(function(){S.chat[idx].text=res.text;save();renderChat()});
+    }else{
+      if(kind==="none"||kind==="comfort"||kind==="cheer") showTip(kind==="none"?"normal":kind);
+    }
+  }
+  $("chatInput").addEventListener("keydown",function(e){if(e.key==="Enter"){sendChat(this.value);this.value=""}});
+  Array.prototype.forEach.call(document.querySelectorAll(".chat-quick button"),function(b){
+    b.addEventListener("click",function(){sendChat(b.getAttribute("data-say"))});
+  });
+
+  $("addGoal").addEventListener("click",function(){$("goalForm").classList.add("show");$("goalInput").focus()});
+  $("goalCancel").addEventListener("click",function(){$("goalForm").classList.remove("show")});
+  $("goalSave").addEventListener("click",function(){var v=$("goalInput").value.trim();if(v)S.goals.push({id:Date.now(),text:v,done:false});$("goalInput").value="";$("goalForm").classList.remove("show");save();renderGoals()});
+  $("addTask").addEventListener("click",function(){$("taskForm").classList.add("show");$("taskInput").focus()});
+  $("taskCancel").addEventListener("click",function(){$("taskForm").classList.remove("show")});
+  $("taskSave").addEventListener("click",function(){var v=$("taskInput").value.trim();if(v)S.tasks.push({id:S.seq++,title:v,type:$("taskType").value,date:key(TY,TM,TD),done:false});$("taskInput").value="";$("taskForm").classList.remove("show");save();renderAll();showTip("add")});
+  $("addTypeBtn").addEventListener("click",function(){$("typeForm").classList.add("show");$("typeName").focus()});
+  $("typeCancel").addEventListener("click",function(){$("typeForm").classList.remove("show")});
+  $("typeSave").addEventListener("click",function(){var n=$("typeName").value.trim(),c=$("typeColor").value;
+    if(n){S.types.push({id:"t"+Date.now(),name:n,color:c});$("typeName").value="";$("typeForm").classList.remove("show");save();renderAll();toast("本王记下这个类型了")}});
+
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){
+    b.addEventListener("click",function(){
+      Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(x){x.classList.remove("active")});
+      b.classList.add("active");
+      Array.prototype.forEach.call(document.querySelectorAll(".view"),function(v){v.classList.remove("active")});
+      $("view-"+b.getAttribute("data-view")).classList.add("active");
+    });
+  });
+  $("monthPrev").addEventListener("click",function(){S.mOffset--;save();renderCalendars()});
+  $("monthNext").addEventListener("click",function(){S.mOffset++;save();renderCalendars()});
+  $("weekPrev").addEventListener("click",function(){S.wOffset--;save();renderCalendars()});
+  $("weekNext").addEventListener("click",function(){S.wOffset++;save();renderCalendars()});
+
+  $("setName").addEventListener("change",function(){S.profile.name=this.value.trim();save()});
+  $("setSecretary").addEventListener("change",function(){S.profile.secretary=this.value.trim()||"Richard";save();renderMe()});
+  $("setVision").addEventListener("change",function(){S.profile.vision=this.value.trim();if(S.profile.vision&&!S.profile.visionDate)S.profile.visionDate=(TM+1)+"月"+TD+"日";save()});
+  $("setBirthday").addEventListener("change",function(){S.profile.birthday=this.value;save();toast("本王记下了这个日子")});
+  $("toggleTip").addEventListener("click",function(){S.profile.tip=!S.profile.tip;save();renderMe();toast(S.profile.tip?"本王开口了":"本王闭嘴")});
+  $("reAsk").addEventListener("click",function(){$("onboard").classList.add("show");$("obVision").value=S.profile.vision;$("obName").value=S.profile.name});
+  $("exportData").addEventListener("click",function(){
+    var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="richard-plan-"+key(TY,TM,TD)+".json";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url)},1200);
+    toast("本王把行李打包好了");
+  });
+  $("importData").addEventListener("click",function(){$("importFile").click()});
+  $("importFile").addEventListener("change",function(){
+    var input=this,f=input.files&&input.files[0];if(!f)return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var data=JSON.parse(reader.result);
+        if(!data||!Array.isArray(data.tasks)||!Array.isArray(data.types)||!data.profile) throw new Error("bad file");
+        S=data;if(!S.chat)S.chat=[];if(!S.letters)S.letters=[];if(!S.seq)S.seq=S.tasks.length+1;
+        save();renderAll();toast("本王收下了，行李归位");
+      }catch(e){toast("这个文件本王看不懂，换一个试试")}
+    };
+    reader.readAsText(f);input.value="";
+  });
+  $("resetData").addEventListener("click",function(){S=seed();S.profile.onboarded=true;save();renderAll();toast("回到最初")});
+
+  function finishOnboard(skip){
+    if(!skip){var v=$("obVision").value.trim();if(v){S.profile.vision=v;S.profile.visionDate=(TM+1)+"月"+TD+"日"}}
+    S.profile.name=$("obName").value.trim();
+    S.profile.onboarded=true;save();$("onboard").classList.remove("show");renderAll();
+    if(!skip) setTimeout(function(){showTip("normal")},400);
+  }
+  $("obSave").addEventListener("click",function(){finishOnboard(false)});
+  $("obSkip").addEventListener("click",function(){finishOnboard(true)});
+
+  var gap=Math.round((new Date(key(TY,TM,TD)+"T00:00:00")-new Date(S.lastOpen+"T00:00:00"))/86400000);
+  if(gap===1) S.streak=(S.streak||0)+1; else if(gap>1) S.streak=1;
+  S.lastOpen=key(TY,TM,TD);save();
+  $("mailIconEntry").innerHTML=MAIL_ICON;
+  $("mailIconTop").innerHTML=MAIL_ICON;
+  $("hintOk").addEventListener("click",function(){$("hintModal").classList.remove("show")});
+  $("hintModal").addEventListener("click",function(e){if(e.target===$("hintModal"))$("hintModal").classList.remove("show")});
+  renderAll();
+  var qs=new URLSearchParams(location.search);
+  if(qs.get("skip")==="1") S.profile.onboarded=true;
+  if(!S.profile.onboarded) $("onboard").classList.add("show");
+  if(qs.get("edit")==="1") openEdit(1);
+  if(qs.get("tip")==="1") showTip(qs.get("kind")||"normal");
+  if(qs.get("tab")){var tb=document.querySelector('.tab[data-view="'+qs.get("tab")+'"]');if(tb)tb.click()}
+  if(qs.get("recap")==="1") showRecap(false);
+  if(qs.get("hint")==="1") openHint(qs.get("kind")||"data");
+  if(qs.get("mailbox")==="1"){
+    if(!S.letters.length){
+      var base={dayKey:key(TY,TM,TD),date:(TM+1)+"月"+TD+"日",face:"assets/face-happy.png",from:(S.profile.secretary||"Richard")+" 写给你的",done:["短剧剧本第三稿","读 20 页书"],sign:"Richard",keep:""};
+      var t1="今天你把「短剧剧本第三稿」「读 20 页书」划掉了。就这两件，本王也看见了。\n\n本王想到「间断平衡」——演化不一定每天慢慢变一点，也可能很长时间看起来没动静，然后在某个短阶段突然变化很大。\n\n别小看一件。本王见过太多人，就是从一件开始的。\n\n——这不是客套。是本王替你记着的，你今天走过的路。";
+      var t2="生日快乐，小家伙。\n\n本王不祝你永远顺风顺水。本王祝你越来越能接住自己的日子，想做的事慢慢有回音，想成为的人一点点靠近。\n\n王冠先放在这里。你继续长大，本王继续看着。";
+      var t3="元旦快乐，小家伙。\n\n节日不一定要热闹。有人记得你，有只狗王记得你走过哪些路，也算一种小小的庆祝。\n\n好了，收下本王的祝福。今天你值得被温柔对待。";
+      S.letters=[
+        Object.assign({id:"a",title:"今天的一封回信",folder:"night",fav:true,prose:t1},base),
+        Object.assign({id:"b",title:"生日特快",folder:"birthday",fav:false,prose:t2},base),
+        Object.assign({id:"c",title:"元旦特快",folder:"festival",fav:false,prose:t3},base)
+      ];
+    }
+    openMailbox();
+  }
+  if(qs.get("say")){var tb2=document.querySelector('.tab[data-view="me"]');if(tb2)tb2.click();sendChat(qs.get("say"))}
+  function maybeSpecialRecap(){
+    if(!S.profile.onboarded||!specialToday()) return;
+    if(S.profile.recapSeen===key(TY,TM,TD)) return;
+    if($("letter").classList.contains("show")) return;
+    setTimeout(function(){showRecap(true,true)},700);
+  }
+  if(qs.get("recap")!=="1") maybeSpecialRecap();
+})();
+</script>
+<!-- 桌面版桥接：DDL 系统提醒；浏览器直接打开时自动跳过 -->
+<script>
+(function(){
+  if(!window.crownpaw || !window.crownpaw.notify) return;
+  var SEEN="crownpaw-notified";
+  function seen(){try{return JSON.parse(localStorage.getItem(SEEN)||"{}")}catch(e){return{}}}
+  function mark(o){try{localStorage.setItem(SEEN,JSON.stringify(o))}catch(e){}}
+  function day(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function check(){
+    var S;try{S=JSON.parse(localStorage.getItem("richard-plan-v4")||"{}")}catch(e){return}
+    var log=seen(), now=day(), sent=0, changed=false;
+    (S.tasks||[]).forEach(function(t){
+      if(t.done || sent>=3) return;
+      var due=[t.date,t.personal,t.official].filter(Boolean).sort()[0];
+      if(!due || due>now) return;
+      var k=t.id+"|"+due+"|"+now;
+      if(log[k]) return;
+      log[k]=1; changed=true; sent++;
+      var tag = due===t.official ? "官方截止" : (due===t.personal ? "个人节点" : "今天安排");
+      window.crownpaw.notify("Richard 提醒 · "+tag,"「"+t.title+"」该处理了，本王盯着呢。");
+    });
+    if(changed) mark(log);
+  }
+  setTimeout(check,6000); setInterval(check,60000);
+})();
+</script>
+</body>
+</html>
